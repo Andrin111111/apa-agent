@@ -133,6 +133,11 @@ class TestConstantsMatchSpec(unittest.TestCase):
         hard = {k for k in EX if k != "E7"}
         self.assertEqual(set(PRIORITY), hard)
 
+    def test_required_and_amount_fields(self):          # detection.missing_values, snapshot.amounts
+        self.assertEqual(detect_v2.REQUIRED, SPEC["detection"]["missing_values"]["required"])
+        self.assertEqual(detect_v2.AMOUNTS, [a.strip() for a in SPEC["snapshot"]["amounts"].split("gelten")[0].split(",")])
+        self.assertTrue(set(detect_v2.REQUIRED) | set(detect_v2.AMOUNTS) <= set(SPEC["case_attributes"]))
+
 
 # ---------------------------------------------------------------------------
 # 2. Jede Triggerbedingung einzeln, Grenzen und Negativfaelle
@@ -194,6 +199,11 @@ class TestE5(Base):
                       ("Versenden", "2026-05-05 15:00")]
         self.assertTriggers(case(invoice_amount=1000), ev, ["E5"])
 
+    def test_invoice_after_partial_delivery_before_ship_fires(self):   # partial_delivery: nur 'Versenden' zaehlt
+        ev = ORDER + [("Kommissionieren", "2026-05-05 10:00"), ("Teillieferung", "2026-05-06 10:00"),
+                      ("Rechnung stellen", "2026-05-07 10:00"), ("Versenden", "2026-05-08 10:00")]
+        self.assertTriggers(case(invoice_amount=1000), ev, ["E5"])
+
     def test_invoice_without_ship_fires(self):
         self.assertTriggers(case(invoice_amount=1000), ORDER + [("Rechnung stellen", "2026-05-05 09:00")], ["E5"])
 
@@ -227,6 +237,15 @@ class TestE6(Base):
 class TestE7(Base):
     def test_e2_and_e3_is_e7(self):
         r = self.assertTriggers(case(open_items=49001, promised_delivery_date="2026-05-21"), ORDER, ["E2", "E3"])
+        self.assertEqual(r["detected_type"], "E7")
+
+
+    def test_e7_before_all_other_types(self):         # precedence v2.1.1: auch vor E5 und E12
+        c = case(open_items=49001, promised_delivery_date="2026-05-21", invoice_amount=1000)
+        r = self.assertTriggers(c, ORDER + [("Rechnung stellen", "2026-05-05 10:00")], ["E2", "E3", "E5"])
+        self.assertEqual(r["detected_type"], "E7")
+        c = case(open_items=49001, promised_delivery_date="2026-05-21", restock_date="2026-05-25")
+        r = self.assertTriggers(c, BO, ["E2", "E3", "E12"])
         self.assertEqual(r["detected_type"], "E7")
 
 
@@ -270,6 +289,13 @@ class TestE9(Base):
 
     def test_no_invoice_amount_does_not_fire(self):
         self.assertTriggers(case(order_value=5000, invoice_amount=0), SHIP, [])
+
+    def test_requires_invoice_event(self):              # v2.1.1: 'Rechnung stellen' in events
+        self.assertTriggers(case(invoice_amount=1100), SHIP, [])
+
+    def test_invoice_after_now_does_not_fire(self):    # Betrag zum Stichtag, Rechnung erst nach now (R9)
+        self.assertTriggers(case(invoice_amount=1100), SHIP + [("Rechnung stellen", "2026-05-21 10:00")], [])
+        self.assertTriggers(case(invoice_amount=1100), SHIP + [("Rechnung stellen", "2026-05-20 10:00")], ["E9"])
 
     def test_corrected_invoice_does_not_fire(self):  # nach 'Rechnung korrigieren' gilt invoice_amount = order_value
         self.assertTriggers(case(invoice_amount=1000), INV + [("Rechnung korrigieren", "2026-05-08 10:00")], [])
@@ -396,6 +422,42 @@ class TestPriority(Base):
     def test_e2_over_e12(self):
         self.check(case(open_items=49001, promised_delivery_date="2026-05-29", restock_date="2026-06-05"), BO,
                    ["E2", "E12"], "E2")
+
+
+class TestMissingValues(Base):
+    """detection.missing_values (v2.1.1): Pflichtfeld leer oder fehlend -> Fehler, Betraege leer -> 0."""
+
+    def test_required_field_empty_or_missing_raises(self):
+        for key in SPEC["detection"]["missing_values"]["required"]:
+            for variant in ("leer", "Leerzeichen", "fehlt"):
+                c = case()
+                if variant == "fehlt":
+                    del c[key]
+                else:
+                    c[key] = "" if variant == "leer" else "  "
+                with self.subTest(field=key, variant=variant), self.assertRaises(ValueError):
+                    evaluate(c, evs(*INV), NOW)
+
+    def test_required_field_raises_even_without_events(self):   # nicht erst, wenn eine Regel das Feld braucht
+        c = case()
+        c["payment_terms_days"] = ""
+        with self.assertRaises(ValueError):
+            evaluate(c, evs(*ORDER[:1]), NOW)
+
+    def test_empty_amounts_count_as_zero(self):
+        c = case(invoice_amount="", credit_note_amount="", paid_amount="")
+        self.assertTriggers(c, SHIP, [])
+        for key in ("invoice_amount", "credit_note_amount", "paid_amount"):
+            c = case()
+            del c[key]
+            with self.subTest(field=key):
+                self.assertTriggers(c, SHIP, [])
+
+    def test_empty_paid_amount_with_payment_event_is_underpayment(self):   # 0 bezahlt -> E10
+        self.assertTriggers(case(invoice_amount=1000, paid_amount=""), PAID, ["E10"])
+
+    def test_empty_restock_date_allowed(self):
+        self.assertTriggers(case(restock_date=""), ORDER, [])
 
 
 class TestEventsAfterNow(Base):
