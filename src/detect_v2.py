@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-detect_v2.py | WI-Projekt Thema 75 | Prozess v2 (Entwurf) | v0.2
+detect_v2.py | WI-Projekt Thema 75 | Prozess v2 (Entwurf) | v0.3 (spec_v2 v2.1.1)
 
 Deterministische Erkennung gemaess spec/spec_v2.yaml. Wie v1 unabhaengig vom Generator
 implementiert: kein Import aus generate_log*.py, liest nur data/v2/event_log.csv und
@@ -13,15 +13,18 @@ Regeln (Tagesbasis, nur Events mit timestamp <= now):
   E3   (promised_delivery_date - date(now)).days < 2 AND kein 'Versenden' AND kein 'Auftrag stornieren'
   E5   'Rechnung stellen' AND ('Versenden' fehlt OR erstes 'Rechnung stellen' vor erstem 'Versenden')
   E6   invoice_date + payment_terms_days < date(now) AND kein 'Zahlungseingang'
-  E7   E2 AND E3 (Vorrang, wie v1)
+  E7   E2 AND E3 (Vorrang vor allen anderen Typen, wie v1)
   E8   erstes 'Auftrag stornieren' nach dem ersten 'Versenden' oder 'Teillieferung'
-  E9   invoice_amount > 0 AND |invoice_amount - order_value| > 1
+  E9   'Rechnung stellen' AND invoice_amount > 0 AND |invoice_amount - order_value| > 1
   E10  'Zahlungseingang' AND invoice_amount - credit_note_amount - paid_amount > 1
   E11  erstes 'Rechnung stellen' vor der letzten 'Retoure erfassen' AND kein 'Gutschrift erstellen' danach
        AND (date(now) - date(letzte Retoure)).days > 10
   E12  'Ware nachbestellen' AND kein 'Wareneingang Lager' AND kein 'Versenden' AND kein 'Auftrag stornieren'
        AND restock_date >= promised_delivery_date
 Mehrfachtrigger: Ursache vor Symptom, Prioritaet E8 > E5 > E11 > E9 > E10 > E6 > E2 > E3 > E12.
+Teillieferung zaehlt nur bei E8 als Versand (spec_v2 detection.partial_delivery).
+Fehlende Werte (detection.missing_values): Pflichtfeld leer oder fehlend -> ValueError,
+Betraege leer -> 0, restock_date darf leer sein.
 
 Aufruf:
   python src/detect_v2.py           -> out/v2/detections.csv
@@ -38,6 +41,8 @@ E3_DAYS_THRESHOLD = 2          # spec_v2 exceptions.E3.params.days_threshold
 E11_DAYS_THRESHOLD = 10        # spec_v2 exceptions.E11.params.days_threshold
 TOLERANCE_CHF = 1              # spec_v2 exceptions.E9/E10.params.tolerance_chf
 TYPE_PRIORITY = ["E8", "E5", "E11", "E9", "E10", "E6", "E2", "E3", "E12"]
+REQUIRED = ["order_value", "open_items", "credit_limit", "payment_terms_days", "promised_delivery_date"]
+AMOUNTS = ["invoice_amount", "credit_note_amount", "paid_amount"]   # leer -> 0 (spec_v2 snapshot.amounts)
 
 
 def _first(events, activity):
@@ -54,16 +59,24 @@ def _has(events, activity):
     return any(e["activity"] == activity for e in events)
 
 
+def _empty(v):
+    return v is None or (isinstance(v, str) and v.strip() == "") or (isinstance(v, float) and pd.isna(v))
+
+
 def _num(case, key):
     v = case.get(key)
-    if v is None or v == "" or (isinstance(v, float) and pd.isna(v)):
-        return 0
+    if _empty(v):
+        if key in AMOUNTS:
+            return 0
+        raise ValueError(f"Pflichtfeld '{key}' fehlt oder ist leer (Fall {case.get('case_id', '?')})")
     return int(v)
 
 
 def _date(case, key):
     v = case.get(key)
-    if v is None or v == "" or (isinstance(v, float) and pd.isna(v)):
+    if _empty(v):
+        if key in REQUIRED:
+            raise ValueError(f"Pflichtfeld '{key}' fehlt oder ist leer (Fall {case.get('case_id', '?')})")
         return None
     return pd.Timestamp(v).date()
 
@@ -78,6 +91,8 @@ def _free_text(case):
 def evaluate(case, events, now):
     """Wertet einen Fall zum Zeitpunkt now aus. Gibt Trigger, Typ und Routing zurueck."""
     today = now.date()
+    for key in REQUIRED:                      # Pflichtfelder vorab pruefen, auch wenn eine Regel sie nicht braucht
+        (_date if key == "promised_delivery_date" else _num)(case, key)
     ev = sorted([e for e in events if e["timestamp"] <= now], key=lambda e: e["timestamp"])
     order_value = _num(case, "order_value")
     invoice = _num(case, "invoice_amount")
@@ -99,7 +114,7 @@ def evaluate(case, events, now):
     shipped = [t for t in (first_ship, _first(ev, "Teillieferung")) if t is not None]
     if storno is not None and shipped and min(shipped) < storno:
         hard.append("E8")
-    if invoice > 0 and abs(invoice - order_value) > TOLERANCE_CHF:
+    if first_inv is not None and invoice > 0 and abs(invoice - order_value) > TOLERANCE_CHF:
         hard.append("E9")
     if _has(ev, "Zahlungseingang") and invoice - _num(case, "credit_note_amount") - _num(case, "paid_amount") > TOLERANCE_CHF:
         hard.append("E10")

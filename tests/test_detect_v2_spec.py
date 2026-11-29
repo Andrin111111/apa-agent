@@ -1,4 +1,4 @@
-"""Erkennung v2 gegen die Regeln aus spec/spec_v2.yaml (v2.1.0).
+"""Erkennung v2 gegen die Regeln aus spec/spec_v2.yaml (v2.1.1).
 
 Geschrieben nach dem Wortlaut der Spec, nicht nach dem Verhalten von src/detect_v2.py.
 Alle Faelle sind von Hand gebaut, keiner stammt aus dem Generator. Dazu:
@@ -86,7 +86,7 @@ def spec_oracle(c, events, now):
     if storno_ts and first_out and first_out[0] < storno_ts[0]:
         t.add("E8")
     tol9, tol10 = EX["E9"]["params"]["tolerance_chf"], EX["E10"]["params"]["tolerance_chf"]
-    if num("invoice_amount") > 0 and abs(num("invoice_amount") - num("order_value")) > tol9:
+    if inv_ts and num("invoice_amount") > 0 and abs(num("invoice_amount") - num("order_value")) > tol9:
         t.add("E9")
     if ts("Zahlungseingang") and num("invoice_amount") - num("credit_note_amount") - num("paid_amount") > tol10:
         t.add("E10")

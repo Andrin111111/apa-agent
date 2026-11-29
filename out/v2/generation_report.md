@@ -1,6 +1,6 @@
 # Generation Report v2 (erweiterter Prozess, Entwurf)
 
-Spec: `spec_v2.yaml` v2.1.0, Seed 42. Faelle: 2000, Events: 16110, Aktivitaeten: 21.
+Spec: `spec_v2.yaml` v2.1.1, Seed 42. Faelle: 2000, Events: 16110, Aktivitaeten: 21.
 
 **Ergebnis: 32 von 32 Pruefungen bestanden.**
 
