@@ -6,7 +6,7 @@ Stand 29.11.2026, Branch `prozess-v2`. Grundlage für die schriftliche Arbeit. J
 - **Dokumentiert**: Motivation steht in Commit, Spec-Kommentar oder Kontextdokument.
 - **Vermutung**: nicht belegt, von mir abgeleitet. Dazu jeweils eine offene Frage an Jan (Abschnitt 9).
 
-Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec_v2.yaml` v2.1.0, `KD` = `docs/WI-Projekt_Zwischenpraesentation_Kontext_und_Plan.md`, `PM` = `docs/prozessmodelle_v1_v2.md`, `OP` = `docs/offene_punkte.md`, `RR` = `out/v2/review_report.md`.
+Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec_v2.yaml` v2.1.1 (der Review bezog sich auf v2.1.0), `KD` = `docs/WI-Projekt_Zwischenpraesentation_Kontext_und_Plan.md`, `PM` = `docs/prozessmodelle_v1_v2.md`, `OP` = `docs/offene_punkte.md`, `RR` = `out/v2/review_report.md`.
 
 ---
 
@@ -83,7 +83,7 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 | Erkennung | `src/detect.py`, Priorität E5 > E6 > E2 > E3, «kommt im Log nicht vor» | `src/detect_v2.py`, Priorität E8 > E5 > E11 > E9 > E10 > E6 > E2 > E3 > E12, im Log 52 Mehrfachtrigger | Ursache vor Symptom (dokumentiert) | `spec` `multi_trigger_priority`; `spec2` dito |
 | Ground Truth | ein Typ je Fall, Zielrollen Kundendienst, Credit Management, Buchhaltung | ein Typ je Fall, zusätzlich Ketten über `generator_tag` `chain_e6`, Zielrolle Vertrieb neu | Fakt | `spec2` `ground_truth_schema`; `src/validate_log_v2.py:135` |
 | Validierung | `src/validate_log.py`, eigene dritte Triggerimplementierung, Mutanten in `src/detect_checks.py`, 43 Prüfungen | `src/validate_log_v2.py` nutzt `detect_v2.evaluate`, keine Mutanten, 32 Prüfungen | nicht begründet; die Folge ist mehr Zirkularität (RR R1) | `src/validate_log_v2.py:5-7` |
-| Tests | 44 (Agent-Kern, Demo) | 13 v2-Tests, nach diesem Review 83 v2-Tests (gesamt 127) | Fakt | `tests/test_detect_v2.py`, `tests/test_detect_v2_spec.py` |
+| Tests | 44 (Agent-Kern, Demo) | 13 v2-Tests, nach diesem Review 83 v2-Tests (gesamt 127), nach J2 und J5 93 (gesamt 137) | Fakt | `tests/test_detect_v2.py`, `tests/test_detect_v2_spec.py` |
 | Agent, Baseline, Metriken, Pilot | vorhanden | noch nicht | Dokumentiert: folgt nach Freigabe | `spec2` Zeile 15; OP C1 bis C4 |
 
 ---
@@ -98,14 +98,14 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 | E6 Zahlungsverzug | unverändert | Rechnungsdatum + Zahlungsziel < Stichtag, kein Zahlungseingang | je Freitext-Kategorie | wie v1; neu kann Mahnung Stufe 2 im Verlauf stehen | unterliegt E8, E5, E11, E9 (Symptom). Mit E10 unvereinbar |
 | E7 Zielkonflikt | unverändert | E2 und E3 | offen (Labeling) | wie v1 | Rang gegenüber E5, E12 in der Spec offen (RR R8) |
 | E8 Storno nach Versand | neu (Backlog) | erstes Storno nach erstem Versand oder erster Teillieferung | A6 Vertrieb | Dokumentiert: Ware ist unterwegs, Vertrieb klärt Rücksendung oder Rücknahme der Stornierung | höchste Priorität; als `judgement` geführt, aber mit fester Aktion (RR R13) |
-| E9 Preisabweichung | neu (Backlog) | `invoice_amount > 0` und Abweichung > 1 CHF | A5 Buchhaltung, A5+A2 | Dokumentiert: Rechnung korrigieren | Ursache für E6 und E10; nach `Rechnung korrigieren` gilt der korrekte Betrag |
+| E9 Preisabweichung | neu (Backlog) | `invoice_amount > 0` und Abweichung > 1 CHF, seit v2.1.1 nur mit `Rechnung stellen` | A5 Buchhaltung, A5+A2 | Dokumentiert: Rechnung korrigieren | Ursache für E6 und E10; nach `Rechnung korrigieren` gilt der korrekte Betrag |
 | E10 Unterzahlung | neu | Zahlungseingang und Rechnung − Gutschrift − Zahlung > 1 CHF | A1 | Dokumentiert: Grund beim Kunden anfragen (Skonto, Abzug, Teilzahlung) | berücksichtigt die Gutschrift; unterliegt E9 |
 | E11 Retoure ohne Gutschrift | neu | Rechnung vor der letzten Retoure, keine Gutschrift danach, mehr als 10 Tage | A4, A4+A2 | Dokumentiert: Gutschrift setzt Rechnung voraus | Ursache für E6 («Kunde hält Zahlung bis zur Gutschrift zurück», `src/generate_log_v2.py:659`) |
 | E12 Verfügbarkeitsengpass | neu | Nachbestellung, kein Wareneingang, kein Versand, kein Storno, `restock_date >= promised_delivery_date` | A2, A2+A4 | Dokumentiert: Frühwarnung vor E3, Kunde vorab informieren | letzte Priorität; Durchlaufzeit nach Wareneingang nicht berücksichtigt (RR R6) |
 
 ---
 
-## 5. Verlauf innerhalb von v2: v2.0.0 zu v2.1.0
+## 5. Verlauf innerhalb von v2: v2.0.0 bis v2.1.1
 
 | | v2.0.0 | v2.1.0 | Quelle |
 |---|---|---|---|
@@ -122,6 +122,8 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 **Grund (Dokumentiert).** E8: «auch dann ist bereits Ware beim Kunden». E11: «Gutschrift setzt eine Rechnung voraus. Retoure vor der Rechnung ist kein E11 (dort ist die Rechnung anzupassen)». E12: «Ware da, kein Engpass» und Storno (`spec2` Kopfkommentar und `note`-Felder).
 
 **Wirkung auf die Daten (Fakt).** Nur die E11-Präzisierung ändert Daten, und zwar über den Generator (die Fälle mit Retoure vor Rechnung wurden entfernt, nicht als Negativfälle behalten). Die neuen Bedingungen bei E8 und E12 und die Rechnungsbedingung bei E11 entscheiden in den Daten über keinen einzigen Fall (Mutanten mit 0 Abweichungen, RR R2). Sie sind nur durch Unit-Tests abgesichert.
+
+**v2.1.1 (Fakt).** Klarstellung nach dem Review, Entscheide J2 und J5 vom 29.11.2026, Commit `032c9c0`. Teillieferung zählt nur bei E8 als Versand, bei E3, E5 und E12 nur `Versenden` (`detection.partial_delivery`, Annahme). E7 geht allen Typen vor (`detection.precedence`). E9 verlangt zusätzlich `Rechnung stellen` im Log bis `now`. Leere Pflichtfelder führen zu einem Fehler, leere Beträge gelten als 0 (`detection.missing_values`). Wirkung auf die Daten: keine (bytegleich, Erkennungen unverändert). Wirkung auf die Erkennung: nur bei `now` vor der Rechnung (E9) und bei unvollständigen Fällen (Fehler statt stiller 0).
 
 **Anlass (Vermutung).** Selbstprüfung des ersten Entwurfs eine Stunde später, nicht durch Jan. Die Commits stammen von Gruppenkonten, nicht von Jans Konto (`git log --format='%an'`). Frage Q5.
 
@@ -156,14 +158,14 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 | W4 | Auswertungsumfang E2, E3, E6, E8 bis E12 | Vorschlag | `spec2` `meta.evaluated_types`; OP A3 |
 | W5 | Priorität Ursache vor Symptom | Vorschlag | `spec2` `multi_trigger_priority` |
 | W6 | Beträge als Stand am Stichtag (0, wenn das Event fehlt) | Annahme | `spec2` `snapshot.amounts` |
-| W7 | Teillieferung zählt bei E8 als Versand, bei E3, E5, E12 nicht | entschieden 29.11.2026 (J2): als Annahme festhalten, Spec-Text v2.1.1 offen | `spec2`; RR R5, J2 |
-| W8 | E7 vor allen Typen | entschieden 29.11.2026 (J2), Spec-Text v2.1.1 offen | RR R8, J2 |
+| W7 | Teillieferung zählt bei E8 als Versand, bei E3, E5, E12 nicht | entschieden und umgesetzt 29.11.2026 (J2): Annahme in `spec2` v2.1.1 `detection.partial_delivery` | `spec2`; RR R5, J2 |
+| W8 | E7 vor allen Typen | entschieden und umgesetzt 29.11.2026 (J2, `detection.precedence`) | RR R8, J2 |
 | W9 | E12 ohne Durchlaufzeit nach Wareneingang, E9 auch auf abgeschlossenen Fällen | entschieden 29.11.2026 (J3): Limitation | RR R6, R14, J3 |
 | W10 | Neue Varianten nur im Happy Path und in einzelnen Typen | entschieden 29.11.2026 (J1): Daten v2.2.0 neu erzeugen, Umsetzung offen | RR R2, R3, R4, R15, J1 |
 | W11 | Generator-Parameter ausserhalb der Spec (GEN2) | Annahme | `src/generate_log_v2.py:41-70` |
 | W12 | E8 in der Auswertung als deterministisch | entschieden 29.11.2026 (J4) | RR R13, J4 |
-| W13 | E9 an `Rechnung stellen` binden | entschieden 29.11.2026 (J2), Spec-Text v2.1.1 offen | RR R9, J2 |
-| W14 | Fehlende Felder in `detect_v2` mit Fehler statt 0 | entschieden 29.11.2026 (J5), Umsetzung offen | RR R11, J5 |
+| W13 | E9 an `Rechnung stellen` binden | entschieden und umgesetzt 29.11.2026 (J2, E9-Trigger v2.1.1) | RR R9, J2 |
+| W14 | Fehlende Felder in `detect_v2` mit Fehler statt 0 | entschieden und umgesetzt 29.11.2026 (J5, `detection.missing_values`, `detect_v2` v0.3) | RR R11, J5 |
 | W15 | Commit-Historie mit Attribution bleibt | entschieden 29.11.2026 (J6) | RR R19, J6 |
 
 **7.2 Punkte aus `docs/offene_punkte.md` (unverändert übernommen, Stand vor diesem Review)**

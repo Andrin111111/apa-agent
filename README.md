@@ -11,7 +11,7 @@ Kontext, Entscheide und Plan: `docs/WI-Projekt_Zwischenpraesentation_Kontext_und
 | `docs/` | Kontextdokument v0.7, Prompts für Schritt 3, 4 und 6, `ANLEITUNG_lokal.md`, `ANLEITUNG_apromore.md`, `demo_drehbuch.md`, `briefing_folien_geruest.md` |
 | `spec/` | `spec.yaml` (Single Source of Truth für Parameter) |
 | `src/` | Generator, Validierung, K2-Paket, Keyword-Labeler, Werkzeuge für externe Modelle, Erkennung, Baseline, Metriken, Agent (Fallobjekt, LLM-Client, Guardrails, Freigabe, Pipeline, Audit-Ansicht), Demo (`demo.py`) |
-| `tests/` | 127 Tests: Agent-Kern und Demo (44), Erkennung v2 (83) (`python -m unittest discover -s tests`) |
+| `tests/` | 137 Tests: Agent-Kern und Demo (44), Erkennung v2 (93) (`python -m unittest discover -s tests`) |
 | `data/` | Event Log, Fallattribute, Ground Truth, Freitext-Vorlagen, Pilot, Labeling |
 | `out/` | Berichte (Generierung, Labeling, K2-Befunde, Schritte 3 bis 6), Erkennung, Baseline-Aktionen, Metriken, Audit-Log der Auswertung. `out/demo/`: Audit-Log und Aufzeichnungen der Demo |
 | `prompts/` | `agent_prompt.md` (Systemprompt Agent); `extern/`: Prompts und Anleitung für externe Modelle (Iteration 2, optional) |
@@ -60,7 +60,7 @@ Neu in `spec/spec_v2.yaml`:
 - **Happy Path mit 10 Schritten:** neu sind Verfügbarkeitsprüfung und Zahlung zuordnen.
 - **11 Varianten** (v1: 3). Neu: Mahnung Stufe 2, Ware nachbestellen, Wareneingang Lager, Reklamation, Retoure, Gutschrift, Rechnung korrigieren, Auftrag stornieren.
 - **Neue Attribute:** `restock_date`, `invoice_amount`, `credit_note_amount`, `paid_amount`.
-- **Neue Ausnahmen:** E8 Stornierung nach Versand, E9 Preisabweichung, E10 Unterzahlung, E11 Retoure ohne Gutschrift, E12 Verfügbarkeitsengpass. E3 schliesst stornierte Aufträge aus. Seit v2.1.0 genauer: E8 zählt auch eine Teillieferung als Versand, E11 nur nach einer Rechnung, E12 nicht nach dem Wareneingang und nicht bei Stornierung.
+- **Neue Ausnahmen:** E8 Stornierung nach Versand, E9 Preisabweichung, E10 Unterzahlung, E11 Retoure ohne Gutschrift, E12 Verfügbarkeitsengpass. E3 schliesst stornierte Aufträge aus. Seit v2.1.0 genauer: E8 zählt auch eine Teillieferung als Versand, E11 nur nach einer Rechnung, E12 nicht nach dem Wareneingang und nicht bei Stornierung. Seit v2.1.1 klargestellt: Teillieferung zählt nur bei E8 als Versand, E7 geht allen Typen vor, E9 nur nach `Rechnung stellen`, leere Pflichtfelder führen zu einem Fehler.
 - **Kausale Ketten:** E8, E9 und E11 kommen teils zusammen mit E6 vor. Die Erkennung wählt die Ursache (Priorität E8 > E5 > E11 > E9 > E10 > E6 > E2 > E3 > E12).
 - **Umfang:** 2000 Fälle, 16'110 Events, Ausnahmequote 18,5 %. Validierung: 32 von 32 Prüfungen bestanden. Review: `out/v2/review_report.md`, Wandel v1 zu v2: `docs/wandel_v1_v2.md`.
 - **Noch offen für v2:** Pilot-Stichprobe, Baseline, Agent-Prompt und Schema (neue Typen), Metriken.

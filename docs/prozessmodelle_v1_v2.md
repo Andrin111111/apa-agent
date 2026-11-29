@@ -1,6 +1,6 @@
 # Prozessmodelle O2C: v1 und v2
 
-Quelle: `spec/spec.yaml` (v0.5.0, v1) und `spec/spec_v2.yaml` (v2.1.0, Entwurf). Reihenfolge der Varianten nach `src/generate_log.py` und `src/generate_log_v2.py`. Die Diagramme sind Mermaid und werden auf GitHub und in den meisten Markdown-Editoren gerendert.
+Quelle: `spec/spec.yaml` (v0.5.0, v1) und `spec/spec_v2.yaml` (v2.1.1, Entwurf). Reihenfolge der Varianten nach `src/generate_log.py` und `src/generate_log_v2.py`. Die Diagramme sind Mermaid und werden auf GitHub und in den meisten Markdown-Editoren gerendert.
 
 **Legende**
 
@@ -151,14 +151,14 @@ Unverändert aus v1: E2, E5, E6, E7. Geändert: E3. Neu: E8 bis E12.
 | E6 | Zahlungsverzug mit Kundenkommunikation | Ermessen | Rechnungsdatum + Zahlungsziel < Stichtag, kein `Zahlungseingang` | je Freitext-Kategorie: A5 (Kundendienst), A0, A6 (Credit Management), A3 | wie v1 |
 | E7 | Zielkonflikt | Ermessen | E2 und E3 gleichzeitig | offen (Labeling) | wie v1, nicht evaluiert |
 | E8 | Stornierung nach Versand | Ermessen | `Auftrag stornieren` nach `Versenden` oder `Teillieferung` | A6 (Vertrieb) | neu |
-| E9 | Preisabweichung Rechnung vs. Auftrag | deterministisch | `invoice_amount > 0` und `abs(invoice_amount - order_value) > 1 CHF` | A5 (Buchhaltung) oder A5+A2 | neu |
+| E9 | Preisabweichung Rechnung vs. Auftrag | deterministisch | `Rechnung stellen` erfasst, `invoice_amount > 0` und `abs(invoice_amount - order_value) > 1 CHF` | A5 (Buchhaltung) oder A5+A2 | neu |
 | E10 | Unterzahlung | deterministisch | `invoice_amount - credit_note_amount - paid_amount > 1 CHF` nach `Zahlungseingang` | A1 | neu |
 | E11 | Retoure ohne Gutschrift | deterministisch | Retoure nach Rechnung, keine Gutschrift danach, mehr als 10 Tage | A4 oder A4+A2 | neu |
 | E12 | Verfügbarkeitsengpass | deterministisch | `Ware nachbestellen`, kein Wareneingang, kein Versand, kein Storno, `restock_date >= promised_delivery_date` | A2 oder A2+A4 | neu |
 
 Neue Fallattribute: `restock_date`, `invoice_amount`, `credit_note_amount`, `paid_amount`.
 
-**Kausale Ketten:** E8, E9 und E11 treten teils zusammen mit E6 auf (Zahlungsverzug als Folge). Priorität bei mehreren Treffern: E8 > E5 > E11 > E9 > E10 > E6 > E2 > E3 > E12 (Ursache vor Symptom).
+**Kausale Ketten:** E8, E9 und E11 treten teils zusammen mit E6 auf (Zahlungsverzug als Folge). Priorität bei mehreren Treffern: E8 > E5 > E11 > E9 > E10 > E6 > E2 > E3 > E12 (Ursache vor Symptom). E7 (E2 und E3) geht allen vor. Teillieferung zählt nur bei E8 als Versand (Annahme, v2.1.1).
 
 ---
 

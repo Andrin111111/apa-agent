@@ -1,6 +1,6 @@
 # Offene Punkte
 
-Stand: 29.11.2026 (nach Review v2 und Freigabe), Branch `prozess-v2`. Die Liste wird bei jedem Schritt nachgeführt. Erledigte Punkte bleiben mit Datum stehen.
+Stand: 29.11.2026 (nach Review v2, Freigabe und Umsetzung J2, J5), Branch `prozess-v2`. Die Liste wird bei jedem Schritt nachgeführt. Erledigte Punkte bleiben mit Datum stehen.
 
 Priorität: **P1** blockiert die Schlussabgabe, **P2** wichtig für die Qualität, **P3** nice-to-have.
 
@@ -8,7 +8,7 @@ Priorität: **P1** blockiert die Schlussabgabe, **P2** wichtig für die Qualitä
 
 | # | Punkt | Prio | Status |
 |---|---|---|---|
-| A1 | Freigabe von `spec_v2.yaml` (v2.1.0) durch Jan. Die Spec ist Entwurf. | P1 | offen |
+| A1 | Freigabe von `spec_v2.yaml` (v2.1.1) durch Jan. Die Spec ist Entwurf. | P1 | offen |
 | A2 | Aktionsmengen E8 bis E12 sind Vorschläge und brauchen eine Freigabe | P1 | offen |
 | A3 | Auswertungsumfang v2: Vorschlag E2, E3, E6, E8 bis E12. E5 und E7 bleiben Konzept | P1 | offen |
 | A4 | E5 und E7: Entscheid, ob sie in v2 evaluiert werden (v1: nein, E7 ohne Ground Truth) | P2 | offen |
@@ -82,13 +82,13 @@ Details, Belege und Empfehlungen: `out/v2/review_report.md` (Nr. R1 bis R20, Ent
 | G2 | R2: Regeln aus v2.1.0 (E8 Teillieferung, E11 Rechnung, E12 Wareneingang und Storno) wirken in den Daten nicht (0 Fälle). Negativ- und Grenzfälle ergänzen | P2 | entschieden 29.11.2026 (J1), Umsetzung offen |
 | G3 | R3: Alle 30 E11-Fälle haben dieselbe Spur, E12 nur 2 Spuren (Leakage) | P2 | entschieden 29.11.2026 (J1), Umsetzung offen |
 | G4 | R4: Neue Varianten fast nur im Happy Path (z. B. `Rechnung korrigieren` 25/25, `Wareneingang Lager` 59/59), E3 nie mit Nachbestellung | P2 | entschieden 29.11.2026 (J1), Umsetzung offen |
-| G5 | R5: Teillieferung zählt bei E8 als Versand, bei E3, E5, E12 nicht. Als Annahme festhalten | P2 | entschieden 29.11.2026 (J2), Umsetzung offen |
+| G5 | R5: Teillieferung zählt bei E8 als Versand, bei E3, E5, E12 nicht. Als Annahme festhalten | P2 | erledigt 29.11.2026 (J2, spec_v2 v2.1.1) |
 | G6 | R6: E12 ohne Durchlaufzeit nach Wareneingang | P3 | entschieden 29.11.2026 (J3): als Limitation dokumentieren |
 | G7 | R7: UiPath-Abgleich präzisiert («Down payment request», «Sales from Stock» schliesst Nachbestellung aus) | P1 | erledigt 29.11.2026 |
-| G8 | R8: Rang von E7 gegenüber E5 und E12 in der Spec nicht geregelt (Code: E7 vor allen) | P3 | entschieden 29.11.2026 (J2), Umsetzung offen |
-| G9 | R9: E9 nicht an `Rechnung stellen` gebunden, Beträge nicht zeitparametrisiert | P3 | entschieden 29.11.2026 (J2), Umsetzung offen |
+| G8 | R8: Rang von E7 gegenüber E5 und E12 in der Spec nicht geregelt (Code: E7 vor allen) | P3 | erledigt 29.11.2026 (J2, spec_v2 v2.1.1) |
+| G9 | R9: E9 nicht an `Rechnung stellen` gebunden, Beträge nicht zeitparametrisiert | P3 | erledigt 29.11.2026 (J2, spec_v2 v2.1.1) |
 | G10 | R10: 29 von 33 möglichen Triggerpaaren kommen im Log nicht vor | P3 | Limitation |
-| G11 | R11: Leere Felder werden in `detect_v2` als 0 gelesen (E2, E6 feuern) | P3 | entschieden 29.11.2026 (J5), Umsetzung offen |
+| G11 | R11: Leere Felder werden in `detect_v2` als 0 gelesen (E2, E6 feuern) | P3 | erledigt 29.11.2026 (J5, detect_v2 v0.3) |
 | G12 | R12: Parameter in Erkennung und Generator fest codiert. Test Erkennung gegen Spec ergänzt | P3 | teilweise erledigt 29.11.2026 |
 | G13 | R13: E8 als `judgement` geführt, aber feste Aktion ohne Kontext | P3 | entschieden 29.11.2026 (J4): in der Auswertung deterministisch (mit C4) |
 | G14 | R14: E9 feuert auf abgeschlossenen Fällen (12 von 40). E5 am selben Tag in v2: 10 von 20 (vgl. D1) | P3 | entschieden 29.11.2026 (J3): als Limitation dokumentieren |
