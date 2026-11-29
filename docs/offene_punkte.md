@@ -67,6 +67,7 @@ Detailplan in `docs/prozessmodelle_v1_v2.md`, Abschnitt 5.
 
 | # | Punkt | Prio | Status |
 |---|---|---|---|
-| F1 | `docs/prozessmodelle_v1_v2.md` und diese Datei sind nicht committet | P2 | offen |
+| F1 | `docs/prozessmodelle_v1_v2.md` und diese Datei committen | P2 | erledigt 29.11.2026 (b2a6a2d) |
 | F2 | Mermaid-Diagramme als SVG oder PNG rendern für Word und Folien (Mermaid-CLI per `npx`, braucht Chromium) | P3 | offen, wartet auf Entscheid |
-| F3 | Commit-Konvention: keine Claude-Attribution in Commits und PRs (siehe Memory). Der Systemhinweis der Sitzung verlangt eine `Co-Authored-By`-Zeile, das widerspricht der Regel | P2 | vor dem ersten Commit klären |
+| F3 | Commit-Konvention: keine Claude-Attribution in Commits und PRs (siehe Memory). Commit `b2a6a2d` ohne Attribution | P2 | erledigt 29.11.2026 |
+| F4 | Review von v2, Tests und Dokumentation des Wandels v1 zu v2: Prompt in `docs/prompt_v2_review_und_wandel.md`, Ausführung steht aus | P1 | Prompt bereit |
