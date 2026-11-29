@@ -126,7 +126,7 @@ Hinweise zum Ablauf:
 - **Auftrag ändern** kommt vor der Kreditprüfung (früh) oder nach der Bestätigung (spät) vor, jeweils ein- bis zweimal.
 - **Ware nachbestellen** folgt direkt auf die Verfügbarkeitsprüfung. **Wareneingang Lager** liegt am `restock_date`, vor dem Kommissionieren.
 - **Reklamation, Retoure, Gutschrift** folgen auf die Rechnung. Ohne Gutschrift bleibt die Retoure offen (Basis von E11).
-- **Auftrag stornieren** ist ein Endpfad. Danach folgt höchstens noch `Fall abschliessen`. Bei Storno vor Versand ist das der Normalfall, nach Versand oder Rechnung endet der Fall oft ohne Abschluss.
+- **Auftrag stornieren** ist ein Endpfad. Danach folgt höchstens noch `Fall abschliessen`. Bei Storno vor Versand folgt der Abschluss in 36 von 69 Fällen, nach Versand oder Rechnung (E8) endet der Fall im Log immer ohne Abschluss (20 von 20).
 - **E5-Verlauf:** `Rechnung stellen` vor `Versenden` ist keine Variante, sondern die Ausnahme E5 (Reihenfolge vertauscht).
 
 ### Rollen und Aktivitäten v2 (21 Aktivitäten)
@@ -151,7 +151,7 @@ Unverändert aus v1: E2, E5, E6, E7. Geändert: E3. Neu: E8 bis E12.
 | E6 | Zahlungsverzug mit Kundenkommunikation | Ermessen | Rechnungsdatum + Zahlungsziel < Stichtag, kein `Zahlungseingang` | je Freitext-Kategorie: A5 (Kundendienst), A0, A6 (Credit Management), A3 | wie v1 |
 | E7 | Zielkonflikt | Ermessen | E2 und E3 gleichzeitig | offen (Labeling) | wie v1, nicht evaluiert |
 | E8 | Stornierung nach Versand | Ermessen | `Auftrag stornieren` nach `Versenden` oder `Teillieferung` | A6 (Vertrieb) | neu |
-| E9 | Preisabweichung Rechnung vs. Auftrag | deterministisch | `abs(invoice_amount - order_value) > 1 CHF` | A5 (Buchhaltung) oder A5+A2 | neu |
+| E9 | Preisabweichung Rechnung vs. Auftrag | deterministisch | `invoice_amount > 0` und `abs(invoice_amount - order_value) > 1 CHF` | A5 (Buchhaltung) oder A5+A2 | neu |
 | E10 | Unterzahlung | deterministisch | `invoice_amount - credit_note_amount - paid_amount > 1 CHF` nach `Zahlungseingang` | A1 | neu |
 | E11 | Retoure ohne Gutschrift | deterministisch | Retoure nach Rechnung, keine Gutschrift danach, mehr als 10 Tage | A4 oder A4+A2 | neu |
 | E12 | Verfügbarkeitsengpass | deterministisch | `Ware nachbestellen`, kein Wareneingang, kein Versand, kein Storno, `restock_date >= promised_delivery_date` | A2 oder A2+A4 | neu |
@@ -196,7 +196,7 @@ Neue Fallattribute: `restock_date`, `invoice_amount`, `credit_note_amount`, `pai
 
 ### Abgleich mit einem Referenzmodell
 
-Verglichen wird das **Main process**-Modell des SAP-O2C-Connectors von UiPath Process Mining (Version 2021.10). Es beschreibt den Happy Path mit einem Beleg je Typ: *Create SO item, Create delivery item, Post goods issue, Create invoice item, Create accounting document, Receive payment*. Die Beschreibungsseite nennt vier Phasen (Sales Order, Delivery, Invoicing, Accounting) und die Teilprozesse Credit memo, Return und Down payment.
+Verglichen wird das **Main process**-Modell des SAP-O2C-Connectors von UiPath Process Mining (Version 2021.10, laut URL; die Seiten zeigen weder Version noch Datum). Die Seite nennt zwei Referenzmodelle, beide für den Happy Path: *Main process* und *Down payment request*. Sie zeigen nur Abläufe mit einem Beleg je Typ. Main process: *Create SO item, Create delivery item, Post goods issue, Create invoice item, Create accounting document, Receive payment*. Die Beschreibungsseite nennt vier Phasen (Sales Order, Delivery, Invoicing, Accounting) und als Beispiele («for example») die Teilprozesse Credit memo, Return und Down payment. Der Connector beruht auf der Variante «Sales from Stock», die Abläufe ausschliesst, in denen Ware erst bestellt oder produziert werden muss.
 
 | Referenzmodell (UiPath) | v2 | Bewertung |
 |---|---|---|
@@ -208,11 +208,12 @@ Verglichen wird das **Main process**-Modell des SAP-O2C-Connectors von UiPath Pr
 | Receive payment | Zahlungseingang | entspricht |
 | Teilprozess Credit memo | Gutschrift erstellen | entspricht |
 | Teilprozess Return | Retoure erfassen | entspricht |
-| Teilprozess Down payment | nicht abgebildet | Lücke, kein Anzahlungsprozess in v2 |
+| Teilprozess Down payment (Modell «Down payment request») | nicht abgebildet | Lücke, kein Anzahlungsprozess in v2 |
+| (ausgeschlossen durch «Sales from Stock») | Ware nachbestellen, Wareneingang Lager | Ergänzung ausserhalb der Referenzvariante: Die Quelle schliesst Abläufe mit Nachbestellung ausdrücklich aus. E12 stützt sich daher nicht auf diese Quelle |
 | (nicht im Modell) | Kreditprüfung, Verfügbarkeitsprüfung, Auftrag bestätigen, Fall abschliessen | Ergänzung aus Fachwissen. Das Modell beginnt beim Auftrag und endet bei der Zahlung |
-| (nicht im Modell) | Auftrag ändern, Teillieferung, Ware nachbestellen, Wareneingang Lager, Reklamation, Rechnung korrigieren, Zahlungserinnerung, Mahnung Stufe 2, Auftrag stornieren | Ergänzung aus Fachwissen. Die UiPath-Seiten nennen diese Varianten nicht |
+| (nicht im Modell) | Auftrag ändern, Teillieferung, Reklamation, Rechnung korrigieren, Zahlungserinnerung, Mahnung Stufe 2, Auftrag stornieren | Ergänzung aus Fachwissen. Die UiPath-Seiten nennen diese Varianten nicht |
 
-**Ergebnis.** Der Kern (Auftrag, Lieferung, Warenausgang, Rechnung, Zahlung) stimmt mit dem Referenzmodell überein. Zwei der drei Teilprozesse (Gutschrift, Retoure) sind abgedeckt, der Anzahlungsprozess nicht. Die übrigen Schritte und Varianten sind eine bewusste Erweiterung, die sich nicht auf diese Quelle stützen lässt.
+**Ergebnis.** Der Kern (Auftrag, Lieferung, Warenausgang, Rechnung, Zahlung) stimmt mit dem Referenzmodell überein. Zwei der drei als Beispiel genannten Teilprozesse (Gutschrift, Retoure) sind abgedeckt, der Anzahlungsprozess nicht. Nachbestellung und Wareneingang liegen ausserhalb der Referenzvariante «Sales from Stock». Die übrigen Schritte und Varianten sind eine bewusste Erweiterung, die sich nicht auf diese Quelle stützen lässt.
 
 **Grenzen des Abgleichs.**
 
@@ -231,8 +232,8 @@ Seitenangaben stehen nur dort, wo ich sie prüfen konnte. «Abschn.» bedeutet: 
 | APQC: Touchless order performance, via SDCExec. https://www.sdcexec.com/sourcing-procurement/article/21137951/apqc-touchless-order-performance | Definition: Anteil Aufträge ohne manuellen Eingriff. Es wurde keine Prozentzahl gefunden. | Webartikel ohne Seitenzahl | Nur Suchergebnis |
 | McKinsey: Finding hidden value with order-to-cash optimization. https://www.mckinsey.com/business-functions/operations/our-insights/finding-hidden-value-with-order-to-cash-optimization | Allgemeine Beschreibung von O2C-Optimierung. Zahlen nicht geprüft, nicht zitieren, bevor sie gelesen sind. | PDF-Seite offen | Nein, Abruf scheiterte (Zeitüberschreitung) |
 | Fleig, Augenstein und Maedche (KIT): Process Mining für SAP O2C und P2P, Standard vs. individuelles To-be. https://publikationen.bibliothek.kit.edu/1000084169/15242322 | Quelle für die Verwendung von SAP-O2C-Referenzmodellen. Dokument hat 8 Seiten. Titel, Jahr und Venue noch zu ergänzen. | Seite offen | Nein, Text nicht lesbar |
-| UiPath: Order-to-Cash Reference models, UiPath Process Mining (standalone), Version 2021.10, User Guide. https://docs.uipath.com/process-mining/standalone/2021.10/user-guide/order-to-cash-reference-models (Abruf November 2026) | Anbieterdokumentation: Main-process-Modell mit 6 Aktivitäten und Down-payment-Modell. Grundlage des Abgleichs in Abschnitt 4. Kein wissenschaftlicher Beleg. | Webseite ohne Seitenzahl, Tabelle «Reference model / Activities» | Ja, online gelesen |
-| UiPath: Order-to-Cash Process in UiPath Process Mining (gleiche Version). https://docs.uipath.com/process-mining/standalone/2021.10/user-guide/order-to-cash-process-in-uipath-process-mining (Abruf November 2026) | Vier Phasen (Sales Order, Delivery, Invoicing, Accounting), Variante «Sales from Stock», Teilprozesse Credit memo, Return, Down payment. | Webseite ohne Seitenzahl, Abschnitte «Process» und «Subprocesses» | Ja, online gelesen |
+| UiPath: Order-to-Cash Reference models, UiPath Process Mining (standalone), Version 2021.10, User Guide. https://docs.uipath.com/process-mining/standalone/2021.10/user-guide/order-to-cash-reference-models (Abruf November 2026, erneut geprüft 29.11.2026) | Anbieterdokumentation: Modell «Main process» mit 6 Aktivitäten und Modell «Down payment request» mit 10 Aktivitäten (Create invoice item zweimal), beide Happy Path, ein Beleg je Typ. Grundlage des Abgleichs in Abschnitt 4. Kein wissenschaftlicher Beleg. | Webseite ohne Seitenzahl, Tabelle «Reference model / Activities» | Ja, online gelesen |
+| UiPath: Order-to-Cash Process in UiPath Process Mining (gleiche Version). https://docs.uipath.com/process-mining/standalone/2021.10/user-guide/order-to-cash-process-in-uipath-process-mining (Abruf November 2026) | Vier Phasen (Sales Order, Delivery, Invoicing, Accounting), Variante «Sales from Stock» (ohne Abläufe, in denen Ware erst bestellt oder produziert wird), Teilprozesse als Beispiele: Credit memo, Return, Down payment. Kreditprüfung, Verfügbarkeitsprüfung, Änderung, Storno, Mahnung, Rechnungskorrektur und Teillieferung kommen auf beiden Seiten nicht vor. | Webseite ohne Seitenzahl, Abschnitte «Process» und «Subprocesses» | Ja, online gelesen |
 
 Nicht belegt bleibt: Gibt es einen Branchenwert für die Quote von Auftragsänderungen, Retouren, Rechnungsstreitigkeiten oder Unterzahlungen? Dafür habe ich keine Quelle gefunden. Nächster Schritt wäre eine Suche in BPM- und CAiSE-Proceedings oder ein Zugriff auf die APQC-Daten.
 
