@@ -156,11 +156,15 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 | W4 | Auswertungsumfang E2, E3, E6, E8 bis E12 | Vorschlag | `spec2` `meta.evaluated_types`; OP A3 |
 | W5 | Priorität Ursache vor Symptom | Vorschlag | `spec2` `multi_trigger_priority` |
 | W6 | Beträge als Stand am Stichtag (0, wenn das Event fehlt) | Annahme | `spec2` `snapshot.amounts` |
-| W7 | Teillieferung zählt bei E8 als Versand, bei E3, E5, E12 nicht | Annahme (Wortlaut), offen | `spec2`; RR R5 |
-| W8 | E7 vor allen Typen | offen (Code ja, Spec regelt nur E2/E3) | RR R8 |
-| W9 | E12 ohne Durchlaufzeit nach Wareneingang | offen | RR R6 |
-| W10 | Neue Varianten nur im Happy Path und in einzelnen Typen | offen (Leakage) | RR R3, R4 |
+| W7 | Teillieferung zählt bei E8 als Versand, bei E3, E5, E12 nicht | entschieden 29.11.2026 (J2): als Annahme festhalten, Spec-Text v2.1.1 offen | `spec2`; RR R5, J2 |
+| W8 | E7 vor allen Typen | entschieden 29.11.2026 (J2), Spec-Text v2.1.1 offen | RR R8, J2 |
+| W9 | E12 ohne Durchlaufzeit nach Wareneingang, E9 auch auf abgeschlossenen Fällen | entschieden 29.11.2026 (J3): Limitation | RR R6, R14, J3 |
+| W10 | Neue Varianten nur im Happy Path und in einzelnen Typen | entschieden 29.11.2026 (J1): Daten v2.2.0 neu erzeugen, Umsetzung offen | RR R2, R3, R4, R15, J1 |
 | W11 | Generator-Parameter ausserhalb der Spec (GEN2) | Annahme | `src/generate_log_v2.py:41-70` |
+| W12 | E8 in der Auswertung als deterministisch | entschieden 29.11.2026 (J4) | RR R13, J4 |
+| W13 | E9 an `Rechnung stellen` binden | entschieden 29.11.2026 (J2), Spec-Text v2.1.1 offen | RR R9, J2 |
+| W14 | Fehlende Felder in `detect_v2` mit Fehler statt 0 | entschieden 29.11.2026 (J5), Umsetzung offen | RR R11, J5 |
+| W15 | Commit-Historie mit Attribution bleibt | entschieden 29.11.2026 (J6) | RR R19, J6 |
 
 **7.2 Punkte aus `docs/offene_punkte.md` (unverändert übernommen, Stand vor diesem Review)**
 
