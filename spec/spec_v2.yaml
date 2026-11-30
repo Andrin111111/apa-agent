@@ -1,4 +1,4 @@
-# spec_v2.yaml | v2.1.1 | Stand 29.11.2026 | ENTWURF (Freigabe durch Jan offen)
+# spec_v2.yaml | v2.2.0 | Stand 30.11.2026 | ENTWURF (Freigabe durch Jan offen)
 # Erweiterter Order-to-Cash-Prozess fuer die Schlussabgabe. Parallel zu spec.yaml v0.5.0, ersetzt sie nicht:
 # Pilot, Demo und Folien der Zwischenpraesentation bleiben auf v1 (data/, bytegleich).
 # Daten v2: data/v2/ (src/generate_log_v2.py), Pruefung: src/validate_log_v2.py, Erkennung: src/detect_v2.py.
@@ -26,9 +26,16 @@
 #   - E7 vor allen anderen Typen, nicht nur vor E2 und E3 (detection.precedence, wie Code und v1)
 #   - E9: zusaetzlich 'Rechnung stellen' in events (Betrag allein reicht nicht, wenn now vor der Rechnung liegt)
 #   - Fehlende Werte: Pflichtfelder leer -> Fehler, nur Betraege leer -> 0 (detection.missing_values)
+#
+# Aenderungen v2.2.0 gegenueber v2.1.1 (nur Daten, Entscheid J1 vom 29.11.2026; Trigger unveraendert):
+#   - Negativfaelle im Happy Path: Retoure vor der Rechnung (kein E11), Storno bei offener Nachbestellung (kein E12)
+#   - E8 auch nach Teillieferung ohne Versand, E3 mit verspaetetem Wareneingang und mit Teillieferung,
+#     E12 mit Teillieferung des vorhandenen Bestands und vor der Auftragsbestaetigung
+#   - Neue Varianten auch in passenden E-Typen (Leakage), E11 und E12 mit mehreren Spuren
+#   - Grenzfall E12: restock_date am Werktag vor dem Liefertermin
 
 meta:
-  version: 2.1.1
+  version: 2.2.0
   status: draft
   seed: 42
   based_on: spec.yaml v0.5.0
@@ -231,7 +238,9 @@ data_generation:
     E11: 0.015
     E12: 0.015
   happy_path_variants: "30 % mit Variante (aendern, Teillieferung, Erinnerung, Mahnstufe 2, Nachbestellung, Reklamation mit Gutschrift, Rechnungskorrektur, Stornierung vor Versand)"
-  boundaries: "5 % der Happy-Path-Faelle knapp unter einer Schwelle (E2, E3, E6, E9, E10, E11, E12)"
+  boundaries: "5 % der Happy-Path-Faelle knapp unter einer Schwelle (E2, E3, E6, E9, E10, E11, E12); Grenzfall E12 mit restock_date am Werktag vor dem Liefertermin"
+  negatives: "1.5 % der Happy-Path-Faelle brauchen eine Ausschlussregel: Retoure nach Versand vor der Rechnung, ohne Gutschrift, > 10 Tage (kein E11); Storno bei offener Nachbestellung mit restock_date >= Liefertermin (kein E12)"
+  exception_variants: "Varianten auch in E-Typen, je passende Variante 15 %: Nachbestellung (E5, E6, E8, E9, E10, E11), Teillieferung (E9, E11), Rechnungskorrektur (E6, E10, E11), Mahnstufe 2 (E10); dazu E3 mit verspaetetem Wareneingang (20 %) und Teillieferung (40 % der kommissionierten), E8 nach Teillieferung (30 %), E12 mit Teillieferung (20 %) und vor der Bestaetigung (20 %)"
   free_text: "Vorlagen aus data/freitext_vorlagen.yaml (unveraendert)"
   generator_config: "src/generate_log_v2.py, Block GEN2"
   start_window: ["2026-01-05", "2026-06-30"]

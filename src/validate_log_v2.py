@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-validate_log_v2.py | WI-Projekt Thema 75 | Prozess v2 (Entwurf) | v0.1
+validate_log_v2.py | WI-Projekt Thema 75 | Prozess v2 (Entwurf) | v0.2 (Daten v2.2.0)
 
 Prueft data/v2 gegen spec/spec_v2.yaml und die Ground Truth. Die Triggerauswertung kommt
 aus src/detect_v2.py (unabhaengig vom Generator implementiert). Anders als v1 gibt es keine
@@ -125,6 +125,36 @@ def main():
               and set(g.activity.iloc[list(g.activity).index("Auftrag stornieren") + 1:]) - {"Fall abschliessen"}]
     R.check("Nach 'Auftrag stornieren' hoechstens 'Fall abschliessen'", not st_bad, f"{len(st_bad)} Verstoesse")
 
+    # --- Regeln aus v2.1.0 und Annahme Teillieferung (v2.1.1) entscheiden ueber Faelle (Review R2, R5) ---
+    def first(g, act):
+        t = g.ts[g.activity == act]
+        return t.min() if len(t) else None
+    rule_n = {"E8 Storno nach Teillieferung ohne Versand": 0, "Retoure ohne vorherige Rechnung > 10 Tage": 0,
+              "Nachbestellung mit Wareneingang, Restock >= Termin": 0, "Nachbestellung storniert, Restock >= Termin": 0,
+              "Teillieferung ohne Versand und Storno (E3 oder E12)": 0}
+    thr11 = int(spec["exceptions"]["E11"]["params"]["days_threshold"])
+    for cid, g in evg.items():
+        a_ = acts[cid]
+        st, ve, te = first(g, "Auftrag stornieren"), first(g, "Versenden"), first(g, "Teillieferung")
+        if te is not None and ve is None and st is None:
+            rule_n["Teillieferung ohne Versand und Storno (E3 oder E12)"] += 1
+        if st is not None and te is not None and te < st and (ve is None or ve > st):
+            rule_n["E8 Storno nach Teillieferung ohne Versand"] += 1
+        if "Retoure erfassen" in a_:
+            ret = g.ts[g.activity == "Retoure erfassen"].max()
+            inv = first(g, "Rechnung stellen")
+            if (inv is None or inv > ret) and not (g.ts[g.activity == "Gutschrift erstellen"] > ret).any() \
+                    and (snaps[cid].date() - ret.date()).days > thr11:
+                rule_n["Retoure ohne vorherige Rechnung > 10 Tage"] += 1
+        rs = cs_i.loc[cid, "restock_date"]
+        if "Ware nachbestellen" in a_ and ve is None and rs >= cs_i.loc[cid, "promised_delivery_date"]:
+            if "Wareneingang Lager" in a_ and st is None:
+                rule_n["Nachbestellung mit Wareneingang, Restock >= Termin"] += 1
+            if "Wareneingang Lager" not in a_ and st is not None:
+                rule_n["Nachbestellung storniert, Restock >= Termin"] += 1
+    R.check("Regeln aus v2.1.0 und Annahme Teillieferung entscheiden ueber Faelle (je mindestens 5)", min(rule_n.values()) >= 5,
+            "; ".join(f"{k}: {v}" for k, v in rule_n.items()))
+
     # --- Trigger gegen Ground Truth ----------------------------------------
     mism, type_bad, det = [], [], {}
     for cid in cs.case_id:
@@ -188,6 +218,24 @@ def main():
             "; ".join(f"{k}: {v}" for k, v in var_counts.items()))
     R.check("Happy Path: Grenzfaelle fuer E2, E3, E6, E9, E10, E11, E12", len(bnd_counts) == 7 and bnd_counts.min() >= 10,
             "; ".join(f"{k}: {v}" for k, v in bnd_counts.sort_index().items()))
+    neg_counts = pd.Series([t[9:] for ts in tags for t in ts if t.startswith("negative_")]).value_counts()
+    R.check("Happy Path: Negativfaelle (Retoure vor Rechnung, Storno bei Nachbestellung)",
+            len(neg_counts) == 2 and neg_counts.min() >= 10, "; ".join(f"{k}: {v}" for k, v in neg_counts.sort_index().items()))
+
+    # --- Leakage (Review R3, R4) --------------------------------------------
+    exc_ids = set(gt.case_id[gt.exception_type != "none"])
+    var_exc = {v: sum(v in acts[c] for c in exc_ids) for v in spec["process"]["allowed_variants"]}
+    R.check("Jede Variante auch in Ausnahmefaellen", min(var_exc.values()) > 0,
+            "; ".join(f"{k}: {v}" for k, v in var_exc.items()))
+    traces = {c: tuple(g.activity) for c, g in evg.items()}
+    tr_bad, tr_info = [], []
+    for t in [x for x in EXPECTED if x != "none"]:
+        vc = pd.Series([traces[c] for c in gt.case_id[gt.exception_type == t]]).value_counts()
+        share = vc.iloc[0] / vc.sum()
+        tr_info.append(f"{t}: {len(vc)} ({share:.0%})")
+        if len(vc) < 3 or share > 0.7:
+            tr_bad.append(t)
+    R.check("Spuren je Ausnahmetyp: mindestens 3, haeufigste hoechstens 70 %", not tr_bad, "; ".join(tr_info))
     R.check("Info: Happy Path abgeschlossen", True, f"{done} von {len(hp)} ({done / len(hp):.1%})")
 
     # --- Reproduzierbarkeit -------------------------------------------------

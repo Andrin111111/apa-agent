@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-generate_log_v2.py | WI-Projekt Thema 75 | Prozess v2 (Entwurf) | v0.2
+generate_log_v2.py | WI-Projekt Thema 75 | Prozess v2 (Entwurf) | v0.3 (Daten v2.2.0)
 
 Erzeugt das erweiterte Order-to-Cash Event Log (spec/spec_v2.yaml) mit Ground Truth.
 v1 (src/generate_log.py, data/) bleibt unveraendert. Wiederverwendet werden nur die
@@ -14,6 +14,13 @@ Neu gegenueber v1:
   Ausnahmen   E8 Stornierung nach Versand, E9 Preisabweichung, E10 Unterzahlung,
               E11 Retoure ohne Gutschrift, E12 Verfuegbarkeitsengpass
   Ketten      E8, E9, E11 teils zusammen mit E6 (Tag chain_e6), Erkennung muss die Ursache waehlen
+
+Neu in v0.3 (Daten v2.2.0, Entscheid J1 nach Review v2):
+  Negativfaelle  Happy Path mit Retoure vor der Rechnung und mit Storno bei offener Nachbestellung
+  Ausnahmen      E8 auch nach Teillieferung ohne Versand, E3 mit verspaetetem Wareneingang
+                 (Nachbestellung) und mit Teillieferung, E12 mit Teillieferung des vorhandenen Bestands
+  Varianten      neue Varianten auch in passenden E-Typen (Leakage), E11 und E12 mit mehreren Spuren
+  Grenzfall E12  restock_date am Werktag vor dem Liefertermin
 
 Aufruf aus dem Repo-Root:
   python src/generate_log_v2.py
@@ -32,7 +39,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from generate_log import (GEN, TS_FMT, add_work_minutes, bday_on_or_after, business_days, credit_exceed,
+from generate_log import (GEN, TS_FMT, add_work_minutes, bday_on_or_after, bday_on_or_before, business_days, credit_exceed,
                           credit_ok, delayed_promise, draw_common, first_ts, maybe_noise, office_time_on,
                           pick_template, rng_for, text_params, uint)
 
@@ -48,6 +55,14 @@ GEN2 = {
         "nachbestellung": 0.12, "reklamation": 0.10, "rechnungskorrektur": 0.08, "storno": 0.08,
     },
     "boundary_kinds": ["e2", "e3", "e6", "e9", "e10", "e11", "e12"],
+    "negative_share": 0.015,               # Happy Path: Faelle, die eine Ausschlussregel aus v2.1.0 brauchen
+    "negative_kinds": ["e11_pre_invoice", "e12_storno"],
+    "exception_variant_share": 0.15,       # je passende Variante in E-Typen (wie v1 other_variant_share)
+    "e3_backorder_share": 0.20,            # E3 mit Nachbestellung, Ware nach dem Liefertermin eingetroffen
+    "e3_partial_share": 0.40,              # E3 mit Teillieferung, Rest noch nicht versendet
+    "e8_partial_share": 0.30,              # E8 nach Teillieferung ohne Versand
+    "e12_partial_share": 0.20,             # E12 mit Teillieferung des vorhandenen Bestands
+    "e12_unconfirmed_share": 0.20,         # E12 vor 'Auftrag bestaetigen'
     "edge_share": 0.10,                    # Anteil Grenzfaelle knapp ueber der Schwelle in E9 bis E12
     "restock_days": (5, 20),               # Wiederbeschaffungszeit ab 'Ware nachbestellen'
     "invoice_dev": (0.02, 0.15),           # E9: relative Abweichung des Rechnungsbetrags
@@ -160,11 +175,13 @@ class Track:
 
 
 def sequence(rng, ctx, c, n_aendern=0, aendern_late=True, backorder=False, teil=False, e5=False,
-             storno=None, inv_fix=False, complaint=None, reminder=0, partial=False):
+             storno=None, inv_fix=False, complaint=None, reminder=0, partial=False, teil_first=False):
     """Vollstaendiger Verlauf, wird danach abgeschnitten.
 
-    storno     None | before_ship | after_ship | after_invoice
-    complaint  None | (invoice, credited|pending); Reklamation nach der Rechnung, pending endet nach der Retoure
+    storno     None | before_ship | after_partial | after_ship | after_invoice
+    complaint  None | (invoice, credited|pending) | (ship, pending); Reklamation nach der Rechnung bzw. nach
+               dem Versand vor der Rechnung, pending endet nach der Retoure
+    teil_first mit backorder und teil: Teillieferung des vorhandenen Bestands vor dem Wareneingang
     reminder   0 | 1 (Zahlungserinnerung) | 2 (zusaetzlich Mahnung Stufe 2)
     partial    Teilzahlung: endet nach 'Zahlung zuordnen' ohne Abschluss
     Rueckgabe  (events, meta) mit meta = {restock, due}
@@ -188,7 +205,7 @@ def sequence(rng, ctx, c, n_aendern=0, aendern_late=True, backorder=False, teil=
         tr.work(ctx.STORNO)
         tr.work(ctx.ABS)
         return tr.events, meta
-    if backorder:
+    if backorder and not teil_first:
         tr.on_date(ctx.WE, meta["restock"])
     tr.work(ctx.KOMM)
     if e5:
@@ -197,9 +214,18 @@ def sequence(rng, ctx, c, n_aendern=0, aendern_late=True, backorder=False, teil=
     else:
         if teil:
             tr.work(ctx.TEIL)
+            if storno == "after_partial":
+                tr.on_date(ctx.STORNO, tr.last.date() + timedelta(days=uint(rng, *GEN2["storno_days"])))
+                return tr.events, meta
+            if backorder and teil_first:
+                tr.on_date(ctx.WE, meta["restock"])
             tr.work(ctx.VERS, key="Versenden_nach_Teillieferung")
         else:
             tr.work(ctx.VERS)
+        if complaint and complaint[0] == "ship":
+            tr.on_date(ctx.REKL, tr.last.date() + timedelta(days=uint(rng, *GEN2["complaint_days"])))
+            tr.work(ctx.RET)
+            return tr.events, meta
         if storno == "after_ship":
             tr.on_date(ctx.STORNO, tr.last.date() + timedelta(days=uint(rng, *GEN2["storno_days"])))
             return tr.events, meta
@@ -279,7 +305,27 @@ def make_case(ctx, etype, c, events, snap, promised, tags, plan, meta, text=None
 
 
 def promised_from_ship(rng, ctx, events):
-    return bday_on_or_after(first_ts(events, ctx.VERS).date() + timedelta(days=uint(rng, 1, 5)))
+    """Liefertermin 1 bis 5 Tage nach dem ersten Versand (ohne Versand: nach der Teillieferung)."""
+    out = first_ts(events, ctx.VERS) if has(events, ctx.VERS) else first_ts(events, ctx.TEIL)
+    return bday_on_or_after(out.date() + timedelta(days=uint(rng, 1, 5)))
+
+
+EXC_VARIANT_KW = {
+    "aendern": lambda rng: {"n_aendern": uint(rng, 1, 2)},
+    "teillieferung": lambda rng: {"teil": True},
+    "nachbestellung": lambda rng: {"backorder": True},
+    "rechnungskorrektur": lambda rng: {"inv_fix": True},
+}
+
+
+def exc_variants(rng, tags, names):
+    """Varianten in E-Typen: jede passende Variante mit Wahrscheinlichkeit exception_variant_share."""
+    kw = {}
+    for v in names:
+        if rng.random() < GEN2["exception_variant_share"]:
+            kw.update(EXC_VARIANT_KW[v](rng))
+            tags.append("variant_" + v)
+    return kw
 
 
 def unshipped_snapshot(rng, ctx, events, meta, max_days=4):
@@ -330,9 +376,11 @@ def build_none(rng, ctx, n, bdays):
     hp = GEN2["hp"]
     thr = ctx.thr
     n_b = int(round(n * hp["boundary_share"]))
-    kinds_all = GEN2["boundary_kinds"]
+    n_neg = int(round(n * GEN2["negative_share"]))
+    kinds_all, neg_all = GEN2["boundary_kinds"], GEN2["negative_kinds"]
     perm = rng.permutation(n)
     kind = {int(perm[i]): kinds_all[i % len(kinds_all)] for i in range(n_b)}
+    kind.update({int(perm[n_b + i]): neg_all[i % len(neg_all)] for i in range(n_neg)})
     rest = [i for i in range(n) if i not in kind]
     rest = [rest[j] for j in rng.permutation(len(rest))]
     completed = set(rest[:int(round(n * hp["completed_share"]))])
@@ -358,8 +406,10 @@ def build_none(rng, ctx, n, bdays):
             stage = ctx.base[uint(rng, b(ctx.RECH), b(ctx.ABS))]
         elif k == "e10":
             stage = ctx.base[uint(rng, b(ctx.ZAHL), b(ctx.ABS))]
-        elif k == "e12":
+        elif k in ("e12", "e12_storno"):
             stage = ctx.BEST
+        elif k == "e11_pre_invoice":
+            stage = ctx.VERS
         elif i in completed:
             stage = ctx.ABS
         else:
@@ -378,8 +428,14 @@ def build_none(rng, ctx, n, bdays):
                 plan_kw["credit_share"] = rng.uniform(*GEN2["credit_share"])
         if k == "e11":
             kw["complaint"] = ("invoice", "pending")
-        if k == "e12":
+            kw.update(exc_variants(rng, tags, ["aendern", "teillieferung", "nachbestellung"]))
+        if k == "e11_pre_invoice":
+            kw["complaint"] = ("ship", "pending")             # Retoure vor der Rechnung: kein E11
+            kw.update(exc_variants(rng, tags, ["aendern", "teillieferung"]))
+        if k in ("e12", "e12_storno"):
             kw["backorder"] = True
+        if k == "e12_storno":
+            kw["storno"] = "before_ship"                      # Kunde storniert die offene Nachbestellung
         if k == "e9":
             plan_kw["invoice"] = c["order_value"] + (1 if rng.random() < 0.5 else -1)   # genau Toleranz
         if k == "e10":
@@ -397,8 +453,19 @@ def build_none(rng, ctx, n, bdays):
         elif k == "e12":
             ev = cut_before(ev, ctx.WE)
             snap = last_date(ev) + timedelta(days=uint(rng, 0, 2))
-            prom = bday_on_or_after(snap + timedelta(days=uint(rng, thr + 1, thr + 8)))
-            meta["restock"] = prom - timedelta(days=1)                                   # knapp rechtzeitig
+            prom = bday_on_or_after(snap + timedelta(days=uint(rng, thr + 2, thr + 8)))
+            meta["restock"] = bday_on_or_before(prom - timedelta(days=1))                # knapp rechtzeitig, Werktag
+            tags.insert(0, "running")
+        elif k == "e12_storno":
+            if rng.random() < 0.5:
+                ev = cut_before(ev, ctx.ABS)
+            tags.insert(0, "completed" if has(ev, ctx.ABS) else "running")
+            snap = last_date(ev) + timedelta(days=uint(rng, 0, 5))
+            prom = bday_on_or_after(snap + timedelta(days=uint(rng, -3, 8)))             # darf verstreichen
+            meta["restock"] = bday_on_or_after(max(prom, snap + timedelta(days=1)) + timedelta(days=uint(rng, 0, 8)))
+        elif k == "e11_pre_invoice":
+            snap = first_ts(ev, ctx.RET).date() + timedelta(days=ctx.thr11 + uint(rng, 1, 15))
+            prom = promised_from_ship(rng, ctx, ev)
             tags.insert(0, "running")
         elif k == "e11":
             ev = cut_before(ev, ctx.ZAHL)
@@ -428,7 +495,7 @@ def build_none(rng, ctx, n, bdays):
                 snap = last + timedelta(days=uint(rng, 0, 3))
                 prom = promised_from_ship(rng, ctx, ev)
         if k:
-            tags.append("boundary_" + k)
+            tags.append(("negative_" if k in neg_all else "boundary_") + k)
 
         text, cat = None, "none"
         if i in noise_idx:
@@ -476,12 +543,30 @@ def build_e3(rng, ctx, n, bdays):
         tags = ["running"]
         c = draw_common(rng, bdays)
         credit_ok(rng, c)
-        u = rng.random()
-        stage = ctx.KRED if u < 0.2 else ctx.VERF if u < 0.3 else ctx.BEST if u < 0.6 else ctx.KOMM
         n_aend = variant_aendern(rng, tags)
-        ev, meta = sequence(rng, ctx, c, n_aendern=n_aend, aendern_late=ctx.base.index(stage) >= ctx.base.index(ctx.BEST))
-        ev = cut_stage(ctx, ev, stage)
-        prom, snap, t2 = delayed_promise(rng, ctx, c, last_date(ev))
+        if rng.random() < GEN2["e3_backorder_share"]:
+            # Nachbestellung, Ware erst am oder nach dem Liefertermin eingetroffen, noch nicht versendet
+            tags.append("variant_nachbestellung")
+            teil = rng.random() < GEN2["e3_partial_share"]
+            if teil:
+                tags.append("variant_teillieferung")
+            ev, meta = sequence(rng, ctx, c, n_aendern=n_aend, backorder=True, teil=teil)
+            ev = cut_before(ev, ctx.VERS) if rng.random() < 0.5 else cut_before(ev, ctx.KOMM)
+            restock = meta["restock"]
+            snap = max(last_date(ev), restock) + timedelta(days=uint(rng, 0, 2))
+            prom = max(bday_on_or_before(restock - timedelta(days=uint(rng, 0, 3))),
+                       bday_on_or_after(c["start"].date() + timedelta(days=3)))
+            t2 = ["restock_after_promise"]
+        else:
+            u = rng.random()
+            stage = ctx.KRED if u < 0.2 else ctx.VERF if u < 0.3 else ctx.BEST if u < 0.6 else ctx.KOMM
+            teil = stage == ctx.KOMM and rng.random() < GEN2["e3_partial_share"]
+            if teil:
+                tags.append("variant_teillieferung")              # Rest fehlt noch, Teillieferung zaehlt nicht
+            ev, meta = sequence(rng, ctx, c, n_aendern=n_aend, teil=teil,
+                                aendern_late=ctx.base.index(stage) >= ctx.base.index(ctx.BEST))
+            ev = cut_stage(ctx, ev, stage)
+            prom, snap, t2 = delayed_promise(rng, ctx, c, last_date(ev))
         text, cat, t3 = maybe_noise(rng, ctx, ev, snap, c, GEN["other_noise_share"])
         cases.append(make_case(ctx, "E3", c, ev, snap, prom, tags + t2 + t3, amounts(c), meta, text, cat))
     return cases
@@ -494,7 +579,8 @@ def build_e5(rng, ctx, n, bdays):
         credit_ok(rng, c)
         done = rng.random() < 0.5
         tags = ["completed" if done else "running"]
-        ev, meta = sequence(rng, ctx, c, n_aendern=variant_aendern(rng, tags), e5=True)
+        ev, meta = sequence(rng, ctx, c, n_aendern=variant_aendern(rng, tags), e5=True,
+                            **exc_variants(rng, tags, ["nachbestellung"]))
         if done:
             snap = last_date(ev) + timedelta(days=uint(rng, 0, 20))
         else:
@@ -536,7 +622,8 @@ def build_e6(rng, ctx, n, bdays):
                 rem = 2
         if rem:
             tags.append("variant_erinnerung" if rem == 1 else "variant_mahnung2")
-        ev, meta = sequence(rng, ctx, c, n_aendern=n_aend, teil=teil, reminder=rem)
+        ev, meta = sequence(rng, ctx, c, n_aendern=n_aend, teil=teil, reminder=rem,
+                            **exc_variants(rng, tags, ["nachbestellung", "rechnungskorrektur"]))
         ev = cut_before(ev, ctx.ZAHL)
         snap = meta["due"] + timedelta(days=od)
         tags.append(f"overdue_{od}d")
@@ -568,10 +655,12 @@ def build_e8(rng, ctx, n, bdays):
         tags = ["running"]
         c = draw_common(rng, bdays)
         credit_ok(rng, c)
-        when = "after_ship" if rng.random() < 0.6 else "after_invoice"
+        u = rng.random()
+        when = "after_partial" if u < GEN2["e8_partial_share"] else "after_ship" if u < 0.7 else "after_invoice"
         tags.append("storno_" + when)
-        ev, meta = sequence(rng, ctx, c, n_aendern=variant_aendern(rng, tags), storno=when)
-        if when == "after_ship":
+        ev, meta = sequence(rng, ctx, c, n_aendern=variant_aendern(rng, tags), storno=when,
+                            teil=when == "after_partial", **exc_variants(rng, tags, ["nachbestellung"]))
+        if when in ("after_ship", "after_partial"):
             snap = last_date(ev) + timedelta(days=uint(rng, 0, 5))
         else:
             snap = overdue_snapshot(rng, ctx, ev, meta, rng.random() < 0.5, tags)
@@ -597,7 +686,8 @@ def build_e9(rng, ctx, n, bdays):
         tags.append("invoice_" + ("high" if diff > 0 else "low"))
         u = rng.random()
         mode = "open" if u < 0.5 else "chain" if u < 0.75 else "paid"
-        ev, meta = sequence(rng, ctx, c, n_aendern=variant_aendern(rng, tags))
+        ev, meta = sequence(rng, ctx, c, n_aendern=variant_aendern(rng, tags),
+                            **exc_variants(rng, tags, ["teillieferung", "nachbestellung"]))
         if mode == "paid":
             tags.insert(0, "completed")
             snap = last_date(ev) + timedelta(days=uint(rng, 0, 20))
@@ -627,6 +717,10 @@ def build_e10(rng, ctx, n, bdays):
         elif u < 0.4:
             kw["reminder"] = 1
             tags.append("variant_erinnerung")
+        elif u < 0.5:
+            kw["reminder"] = 2
+            tags.append("variant_mahnung2")
+        kw.update(exc_variants(rng, tags, ["rechnungskorrektur", "nachbestellung"]))
         ev, meta = sequence(rng, ctx, c, partial=True, **kw)
         base = amounts(c, credit_share=credit)
         if rng.random() < GEN2["edge_share"]:
@@ -648,7 +742,8 @@ def build_e11(rng, ctx, n, bdays):
         tags = ["running"]
         c = draw_common(rng, bdays)
         credit_ok(rng, c)
-        ev, meta = sequence(rng, ctx, c, complaint=("invoice", "pending"))   # Gutschrift setzt eine Rechnung voraus
+        kw = exc_variants(rng, tags, ["aendern", "teillieferung", "nachbestellung", "rechnungskorrektur"])
+        ev, meta = sequence(rng, ctx, c, complaint=("invoice", "pending"), **kw)   # Gutschrift setzt eine Rechnung voraus
         ret = first_ts(ev, ctx.RET).date()
         if rng.random() < GEN2["edge_share"]:
             snap = ret + timedelta(days=ctx.thr11 + 1)
@@ -669,8 +764,16 @@ def build_e12(rng, ctx, n, bdays):
         tags = ["running"]
         c = draw_common(rng, bdays)
         credit_ok(rng, c)
-        ev, meta = sequence(rng, ctx, c, n_aendern=variant_aendern(rng, tags), aendern_late=False, backorder=True)
+        u = rng.random()
+        teil = u < GEN2["e12_partial_share"]
+        if teil:
+            tags.append("variant_teillieferung")                  # vorhandener Bestand geliefert, Rest nachbestellt
+        ev, meta = sequence(rng, ctx, c, n_aendern=variant_aendern(rng, tags), aendern_late=False, backorder=True,
+                            teil=teil, teil_first=teil)
         ev = cut_before(ev, ctx.WE)
+        if not teil and u > 1 - GEN2["e12_unconfirmed_share"]:
+            ev = cut_before(ev, ctx.BEST)
+            tags.append("unconfirmed")
         snap = last_date(ev) + timedelta(days=uint(rng, 0, 2))
         prom = bday_on_or_after(snap + timedelta(days=uint(rng, ctx.thr, ctx.thr + 8)))   # E3 noch nicht erreicht
         if rng.random() < GEN2["edge_share"]:

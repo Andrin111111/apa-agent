@@ -1,4 +1,4 @@
-"""Erkennung v2 gegen die Regeln aus spec/spec_v2.yaml (v2.1.1).
+"""Erkennung v2 gegen die Regeln aus spec/spec_v2.yaml (v2.2.0, Trigger seit v2.1.1 unveraendert).
 
 Geschrieben nach dem Wortlaut der Spec, nicht nach dem Verhalten von src/detect_v2.py.
 Alle Faelle sind von Hand gebaut, keiner stammt aus dem Generator. Dazu:
@@ -564,14 +564,15 @@ class TestGeneratedData(unittest.TestCase):
                 self.assertLessEqual(set(a[a.index("Auftrag stornieren") + 1:]), {"Fall abschliessen"}, cid)
             for later, earlier in [("Zahlung zuordnen", "Zahlungseingang"), ("Mahnung Stufe 2", "Zahlungserinnerung"),
                                    ("Wareneingang Lager", "Ware nachbestellen"), ("Gutschrift erstellen", "Retoure erfassen"),
-                                   ("Retoure erfassen", "Reklamation erfassen"), ("Reklamation erfassen", "Rechnung stellen"),
+                                   ("Retoure erfassen", "Reklamation erfassen"), ("Reklamation erfassen", "Versenden"),
+                                   ("Gutschrift erstellen", "Rechnung stellen"),
                                    ("Rechnung korrigieren", "Rechnung stellen"), ("Ware nachbestellen", "Verfuegbarkeitspruefung"),
                                    ("Teillieferung", "Kommissionieren")]:
                 if later in pos:
                     self.assertIn(earlier, pos, f"{cid}: {later} ohne {earlier}")
                     self.assertLess(pos[earlier], pos[later], f"{cid}: {later} vor {earlier}")
-            if "Teillieferung" in a:
-                self.assertIn("Versenden", a, cid)
+            if "Teillieferung" in a and "Versenden" not in a:            # v2.2.0: Rest noch offen (E3, E8, E12)
+                self.assertNotIn("Fall abschliessen", a, cid)
 
     def test_goods_receipt_on_restock_date_and_open_restock_in_future(self):
         cs = self.cases.set_index("case_id")
