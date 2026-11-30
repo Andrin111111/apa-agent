@@ -58,7 +58,10 @@ DONE = PAID + [("Fall abschliessen", "2026-05-15 16:00")]
 # ---------------------------------------------------------------------------
 # Orakel: Trigger direkt aus dem Spec-Text, Parameter aus der YAML
 # ---------------------------------------------------------------------------
-def spec_oracle(c, events, now):
+def spec_oracle(c, events, now, mut=()):
+    """Trigger nach Spec-Text. mut schaltet einzelne Regelteile ab (Datenmutanten, R2):
+    e8_no_partial, e11_no_invoice, e12_no_receipt, e12_no_storno, partial_is_ship (Teillieferung zaehlt
+    bei E3 und E12 als Versand, Gegenteil der Annahme detection.partial_delivery)."""
     ev = [e for e in events if e["timestamp"] <= now]
     today = now.date()
 
@@ -72,17 +75,18 @@ def spec_oracle(c, events, now):
         return date.fromisoformat(c[k]) if str(c.get(k, "")).strip() else None
 
     inv_ts, ship_ts, storno_ts = ts("Rechnung stellen"), ts("Versenden"), ts("Auftrag stornieren")
+    out_ts = ship_ts + ts("Teillieferung") if "partial_is_ship" in mut else ship_ts      # nur fuer E3 und E12
     t = set()
     if num("order_value") + num("open_items") > num("credit_limit"):
         t.add("E2")
     prom = day("promised_delivery_date")
-    if prom and (prom - today).days < EX["E3"]["params"]["days_threshold"] and not ship_ts and not storno_ts:
+    if prom and (prom - today).days < EX["E3"]["params"]["days_threshold"] and not out_ts and not storno_ts:
         t.add("E3")
     if inv_ts and (not ship_ts or inv_ts[0] < ship_ts[0]):
         t.add("E5")
     if inv_ts and not ts("Zahlungseingang") and inv_ts[0].date() + timedelta(days=num("payment_terms_days")) < today:
         t.add("E6")
-    first_out = sorted(ship_ts[:1] + ts("Teillieferung")[:1])
+    first_out = sorted(ship_ts[:1] + ([] if "e8_no_partial" in mut else ts("Teillieferung")[:1]))
     if storno_ts and first_out and first_out[0] < storno_ts[0]:
         t.add("E8")
     tol9, tol10 = EX["E9"]["params"]["tolerance_chf"], EX["E10"]["params"]["tolerance_chf"]
@@ -91,11 +95,12 @@ def spec_oracle(c, events, now):
     if ts("Zahlungseingang") and num("invoice_amount") - num("credit_note_amount") - num("paid_amount") > tol10:
         t.add("E10")
     ret = ts("Retoure erfassen")
-    if ret and inv_ts and inv_ts[0] < ret[-1] and not any(g > ret[-1] for g in ts("Gutschrift erstellen")) \
+    if ret and ("e11_no_invoice" in mut or (inv_ts and inv_ts[0] < ret[-1])) and not any(g > ret[-1] for g in ts("Gutschrift erstellen")) \
             and (today - ret[-1].date()).days > EX["E11"]["params"]["days_threshold"]:
         t.add("E11")
     rs = day("restock_date")
-    if ts("Ware nachbestellen") and not ts("Wareneingang Lager") and not ship_ts and not storno_ts \
+    if ts("Ware nachbestellen") and ("e12_no_receipt" in mut or not ts("Wareneingang Lager")) and not out_ts \
+            and ("e12_no_storno" in mut or not storno_ts) \
             and rs and prom and rs >= prom:
         t.add("E12")
     if {"E2", "E3"} <= t:
@@ -583,6 +588,32 @@ class TestGeneratedData(unittest.TestCase):
         for cid, r in cs[cs.restock_date != ""].iterrows():
             if "Wareneingang Lager" not in acts[cid]:
                 self.assertGreater(r.restock_date, r.snapshot_time[:10], cid)
+
+    def test_rules_from_v2_1_0_decide_cases(self):
+        """R2, R5: Jede Praezisierung aus v2.1.0 und die Annahme zur Teillieferung entscheiden in den Daten
+        ueber Faelle (Mutant weicht ab)."""
+        base = {}
+        for c in self.cases.to_dict("records"):
+            now = datetime.strptime(c["snapshot_time"], "%Y-%m-%d %H:%M:%S")
+            base[c["case_id"]] = (c, self.events[c["case_id"]], now, spec_oracle(c, self.events[c["case_id"]], now)[0])
+        for mut in ("e8_no_partial", "e11_no_invoice", "e12_no_receipt", "e12_no_storno", "partial_is_ship"):
+            n = sum(spec_oracle(c, e, now, (mut,))[0] != t for c, e, now, t in base.values())
+            with self.subTest(mutant=mut):
+                self.assertGreaterEqual(n, 5, f"{mut}: nur {n} Faelle")
+
+    def test_new_variants_also_in_exception_cases(self):
+        """R3, R4: Varianten nicht nur im Happy Path, E11 und E12 mit mehreren Spuren."""
+        acts = self.ev.groupby("case_id").activity.apply(set)
+        exc = set(self.gt.index[self.gt.exception_type != "none"])
+        for a in SPEC["process"]["allowed_variants"]:
+            with self.subTest(activity=a):
+                self.assertTrue(any(a in acts[c] for c in exc), a)
+        traces = self.ev.groupby("case_id").activity.apply(tuple)
+        for t, g in self.gt.groupby("exception_type"):
+            vc = traces[g.index].value_counts()
+            with self.subTest(type=t):
+                self.assertGreaterEqual(len(vc), 3)
+                self.assertLessEqual(vc.iloc[0] / len(g), 0.7)
 
     def test_amounts_consistent(self):
         cs = self.cases
