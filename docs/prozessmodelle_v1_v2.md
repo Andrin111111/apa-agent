@@ -152,7 +152,7 @@ Unverändert aus v1: E2, E5, E6, E7. Geändert: E3. Neu: E8 bis E12.
 | E5 | Rechnung vor Versand | deterministisch | `Rechnung stellen` ohne oder vor `Versenden` | A6 (Buchhaltung) + A7 | wie v1, nicht evaluiert |
 | E6 | Zahlungsverzug mit Kundenkommunikation | Ermessen | Rechnungsdatum + Zahlungsziel < Stichtag, kein `Zahlungseingang` | je Freitext-Kategorie: A5 (Kundendienst), A0, A6 (Credit Management), A3 | wie v1 |
 | E7 | Zielkonflikt | Ermessen | E2 und E3 gleichzeitig | offen (Labeling) | wie v1, nicht evaluiert |
-| E8 | Stornierung nach Versand | Ermessen | `Auftrag stornieren` nach `Versenden` oder `Teillieferung` | A6 (Vertrieb) | neu |
+| E8 | Stornierung nach Versand | Ermessen (in der Auswertung deterministisch, J4) | `Auftrag stornieren` nach `Versenden` oder `Teillieferung` | A6 (Vertrieb) | neu |
 | E9 | Preisabweichung Rechnung vs. Auftrag | deterministisch | `Rechnung stellen` erfasst, `invoice_amount > 0` und `abs(invoice_amount - order_value) > 1 CHF` | A5 (Buchhaltung) oder A5+A2 | neu |
 | E10 | Unterzahlung | deterministisch | `invoice_amount - credit_note_amount - paid_amount > 1 CHF` nach `Zahlungseingang` | A1 | neu |
 | E11 | Retoure ohne Gutschrift | deterministisch | Retoure nach Rechnung, keine Gutschrift danach, mehr als 10 Tage | A4 oder A4+A2 | neu |
@@ -195,6 +195,13 @@ Neue Fallattribute: `restock_date`, `invoice_amount`, `credit_note_amount`, `pai
 **Ausnahmetypen.** E2, E3, E5, E6 und E7 stammen aus dem Projektentwurf (v1). E8 bis E12 sind aus Fachwissen entworfen. Für keinen Typ gibt es eine Quelle, die Definition oder Trigger vorgibt. Die Aktionsmengen von E8 bis E12 sind Vorschläge, die Freigabe durch Jan ist offen.
 
 **Prozessablauf.** v2 wurde aus Fachwissen entworfen, nicht aus einem Referenzmodell abgeleitet. Der nachträgliche Abgleich mit dem UiPath-Referenzmodell (SAP O2C, Variante «Sales from Stock») steht unten. Der Kern stimmt überein. Die Schritte davor und danach sowie die meisten Varianten sind eine Ergänzung aus Fachwissen.
+
+**Vereinfachungen in den Triggern v2 (Limitation, Entscheid J3 vom 29.11.2026).** Zahlen aus den Daten v2.2.0.
+
+- **E12 ohne Durchlaufzeit.** E12 vergleicht nur `restock_date >= promised_delivery_date`. Ware, die kurz vor dem Liefertermin eintrifft, gilt als rechtzeitig, obwohl danach noch Kommissionieren (Median 14 Arbeitsstunden) und Transport (im Generator 1 bis 5 Tage nach Versand) folgen. Das betrifft die 11 Grenzfälle E12 im Happy Path (`restock_date` 1 Tag vor dem Termin, bei 3 über ein Wochenende): Fachlich wären sie wahrscheinlich verspätet, nach Spec sind sie kein E12. Spätestens wenn der Termin in die E3-Schwelle fällt, löst E3 aus. Abhilfe wäre ein Parameter `lead_days` (`restock_date + lead_days >= promised_delivery_date`). Er wird nur umgesetzt, wenn Zeit bleibt.
+- **E9 auch auf abgeschlossenen Fällen.** E9 hat keine Stadiumsbedingung. 14 von 40 E9-Fällen sind abgeschlossen, der Kunde hat den falschen Betrag bezahlt. Fachlich ist das eine Nachkontrolle (Rückerstattung oder Nachforderung), keine laufende Ausnahme. Dasselbe gilt für E5 (12 von 20 abgeschlossen, wie v1). Die Auswertung bewertet diese Fälle wie alle anderen. Eine Einschränkung auf laufende Fälle wäre eine Spec-Änderung.
+
+**E8 in der Auswertung (Entscheid J4 vom 29.11.2026).** E8 ist in der Spec als `judgement` geführt, hat aber genau eine zulässige Aktion (A6 an Vertrieb) und keinen Kontext, der die Wahl beeinflusst (kein Freitext-Bezug, keine Kategorie). In der Auswertung zählt E8 deshalb zu den deterministischen Typen: Die Baseline liegt per Konstruktion richtig, ein Mehrwert des Agenten ist bei E8 nicht messbar. Die Spec bleibt unverändert (`type: judgement`). Ob dort `deterministic` stehen soll, gehört zur Freigabe A1.
 
 ### Abgleich mit einem Referenzmodell
 

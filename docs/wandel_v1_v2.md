@@ -138,8 +138,8 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 | Gültigkeit v1 | Pilot, E6-Zusatzlauf, Baseline, K5 und Demo bleiben für v1 gültig: `spec`, `data/` und `out/` ohne `v2` sind unverändert (`git diff main --stat` zeigt nur v2-Dateien und Doku) | Fakt | Commit `4f803ea`; dieser Review |
 | Übertragbarkeit | v1-Ergebnisse gelten nicht für v2: anderer Prozess, andere Verteilung, Agent-Prompt und Schema kennen nur E2 bis E7 (`spec` `agent_output_schema`) | Fakt | `spec` `agent_output_schema` |
 | Vergleichbarkeit E6 | Trigger und Freitext-Vorlagen von E6 sind gleich (`data/freitext_vorlagen.yaml` unverändert), 80 Fälle je 20 pro Kategorie wie in v1. E6 ist der am besten vergleichbare Typ, aber nicht bytegleich (anderer Verlauf, andere Fälle) | Fakt | `spec2` `data_generation.free_text`; Validierung Nr. 28 |
-| Anteil Ermessen | v1: E6 + E7 = 140 von 300 Ausnahmen (46,7 %). v2: E6 + E7 = 110 von 370 (29,7 %), mit E8 130 (35,1 %). Mehr deterministische Typen, bei denen die Baseline per Konstruktion richtig liegt | Fakt (gerechnet) | `spec` und `spec2` `distribution` |
-| Mehrwert des Agenten | messbar weiter nur bei E6 (und E7 nach Labeling). E8 hat eine feste Aktion. E9 bis E12 sind deterministisch | Fakt aus der Spec; Bewertung RR R13 | `spec2` `exceptions` |
+| Anteil Ermessen | v1: E6 + E7 = 140 von 300 Ausnahmen (46,7 %). v2: E6 + E7 = 110 von 370 (29,7 %). E8 ist in der Spec Ermessen (dann 130, 35,1 %), zählt in der Auswertung aber als deterministisch (J4). Mehr deterministische Typen, bei denen die Baseline per Konstruktion richtig liegt | Fakt (gerechnet) | `spec` und `spec2` `distribution` |
+| Mehrwert des Agenten | messbar weiter nur bei E6 (und E7 nach Labeling). E8 hat eine feste Aktion und zählt in der Auswertung als deterministisch (J4). E9 bis E12 sind deterministisch | Fakt aus der Spec; Entscheid J4; RR R13 | `spec2` `exceptions` |
 | Quote | Precision und Fehlalarmquote hängen von der Quote ab, Recall und Aktionskorrektheit je Typ kaum. Sensitivität ist geplant | Dokumentiert | PM Abschnitt 5; OP E1 bis E5 |
 | Ketten | 25 Fälle (v2.1.0: 22) mit zwei Triggern (Ursache und E6). Die Auswertung muss festlegen, ob ein Agent, der E6 statt der Ursache nennt, falsch liegt | Vermutung (Regel fehlt noch) | `spec2` `intended_chains`; OP C4 |
 | Zirkularität | stärker als in v1: Die Validierung nutzt die Erkennung selbst, Mutanten fehlten. Mit diesem Review gibt es ein zweites Orakel als Test, aber vom selben Autor | Fakt | RR R1 |
@@ -162,10 +162,10 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 | W6 | Beträge als Stand am Stichtag (0, wenn das Event fehlt) | Annahme | `spec2` `snapshot.amounts` |
 | W7 | Teillieferung zählt bei E8 als Versand, bei E3, E5, E12 nicht | entschieden und umgesetzt 29.11.2026 (J2): Annahme in `spec2` v2.1.1 `detection.partial_delivery` | `spec2`; RR R5, J2 |
 | W8 | E7 vor allen Typen | entschieden und umgesetzt 29.11.2026 (J2, `detection.precedence`) | RR R8, J2 |
-| W9 | E12 ohne Durchlaufzeit nach Wareneingang, E9 auch auf abgeschlossenen Fällen | entschieden 29.11.2026 (J3): Limitation | RR R6, R14, J3 |
+| W9 | E12 ohne Durchlaufzeit nach Wareneingang, E9 auch auf abgeschlossenen Fällen | entschieden 29.11.2026 (J3): Limitation, dokumentiert 30.11.2026 in PM Abschnitt 4 | RR R6, R14, J3 |
 | W10 | Neue Varianten nur im Happy Path und in einzelnen Typen | entschieden 29.11.2026 und umgesetzt 30.11.2026 (J1): Daten v2.2.0 | RR R2, R3, R4, R15, J1 |
 | W11 | Generator-Parameter ausserhalb der Spec (GEN2) | Annahme | `src/generate_log_v2.py:41-70` |
-| W12 | E8 in der Auswertung als deterministisch | entschieden 29.11.2026 (J4) | RR R13, J4 |
+| W12 | E8 in der Auswertung als deterministisch | entschieden 29.11.2026 (J4), dokumentiert 30.11.2026 in PM Abschnitt 4; Spec-Typ bleibt `judgement` (A1) | RR R13, J4 |
 | W13 | E9 an `Rechnung stellen` binden | entschieden und umgesetzt 29.11.2026 (J2, E9-Trigger v2.1.1) | RR R9, J2 |
 | W14 | Fehlende Felder in `detect_v2` mit Fehler statt 0 | entschieden und umgesetzt 29.11.2026 (J5, `detection.missing_values`, `detect_v2` v0.3) | RR R11, J5 |
 | W15 | Commit-Historie mit Attribution bleibt | entschieden 29.11.2026 (J6) | RR R19, J6 |
@@ -221,8 +221,9 @@ Die neuen Punkte aus diesem Review stehen in `docs/offene_punkte.md` (Abschnitte
 4. **Zirkularität.** Gleicher Autor für Spec, Generator, Erkennung und Tests; in v2 zusätzlich Validierung über die Erkennung. Gegenmassnahme: Spec-Orakel und Mutanten, Grenze bleibt. Tabelle: RR Abschnitt 5 (Mutanten auf Daten und Tests).
 5. **Leakage-Vorsorge.** v1-Regel (Varianten und Rauschen auch in E-Typen) griff in v2.1.0 nur teilweise, v2.2.0 behebt das (Validierung Nr. 33, 34). Zahlen: RR R3, R4; Generation Report v2 «Letzte Aktivität zum Stichtag je Typ».
 6. **Iteratives Vorgehen.** v2.0.0 zu v2.1.0 als Beispiel für Präzisierung von Regeln nach Selbstprüfung, mit dem Befund, dass die Präzisierung die Daten nicht prüft. Review, Klarstellung (v2.1.1) und neue Daten (v2.2.0) schliessen die Lücke, messbar an den Datenmutanten. Tabelle: Abschnitt 5 dieses Dokuments, RR Abschnitt 5.
-7. **Verschiebung von Ermessen zu Regeln.** Anteil Ermessen sinkt von 46,7 % auf 29,7 %. Bedeutung für die Hauptfrage (Mehrwert gegenüber festen Regeln). Abschnitt 6 dieses Dokuments.
+7. **Verschiebung von Ermessen zu Regeln.** Anteil Ermessen sinkt von 46,7 % auf 29,7 % (E8 als deterministisch gezählt, J4). Bedeutung für die Hauptfrage (Mehrwert gegenüber festen Regeln). Abschnitt 6 dieses Dokuments.
 8. **Abbildungen.** Mermaid-Diagramme v1 und v2 (PM Abschnitte 1 und 2, Rendering offen: OP F2), Tabelle «Ausnahmen v2» (PM Abschnitt 2), Testmatrix (RR Abschnitt 6).
+9. **Vereinfachungen als Limitation (J3).** E12 ohne Durchlaufzeit (11 Grenzfälle wären fachlich verspätet), E9 und E5 auch auf abgeschlossenen Fällen (14 von 40, 12 von 20). Quelle: PM Abschnitt 4.
 
 ---
 

@@ -1,6 +1,6 @@
 # Offene Punkte
 
-Stand: 30.11.2026 (nach Review v2, Freigabe und Umsetzung J1, J2, J5), Branch `prozess-v2`. Die Liste wird bei jedem Schritt nachgeführt. Erledigte Punkte bleiben mit Datum stehen.
+Stand: 30.11.2026 (nach Review v2, Freigabe und Umsetzung J1 bis J6), Branch `prozess-v2`. Die Liste wird bei jedem Schritt nachgeführt. Erledigte Punkte bleiben mit Datum stehen.
 
 Priorität: **P1** blockiert die Schlussabgabe, **P2** wichtig für die Qualität, **P3** nice-to-have.
 
@@ -37,7 +37,7 @@ Laut `README.md` noch nicht vorhanden:
 | C1 | Pilot-Stichprobe für v2 | P1 | offen |
 | C2 | Baseline für v2 (neue Typen E8 bis E12) | P1 | offen |
 | C3 | Agent-Prompt und Output-Schema für die neuen Typen (`exception_type`-Enum, Zuordnung Typ zu Aktionen) | P1 | offen |
-| C4 | Metriken und Auswertungsregeln für v2 (`metrics`, Bewertungsumfang) | P1 | offen |
+| C4 | Metriken und Auswertungsregeln für v2 (`metrics`, Bewertungsumfang). Vorgaben: E8 zählt als deterministisch (J4), Ketten mit E6 regeln (wandel Abschnitt 6) | P1 | offen |
 | C5 | Die Lücke Down payment (Anzahlung) ist in v2 nicht abgebildet. Entscheid: bewusst weglassen und in der Doku erwähnen, oder aufnehmen | P3 | offen |
 | C6 | `Zahlung zuordnen` entspricht nur teilweise dem Referenzmodell (Buchhaltungsbeleg bei Fakturierung). Dokumentiert, ggf. Name oder Beschreibung schärfen | P3 | offen |
 
@@ -83,15 +83,15 @@ Details, Belege und Empfehlungen: `out/v2/review_report.md` (Nr. R1 bis R20, Ent
 | G3 | R3: Alle 30 E11-Fälle haben dieselbe Spur, E12 nur 2 Spuren (Leakage) | P2 | erledigt 30.11.2026 (J1, Daten v2.2.0) |
 | G4 | R4: Neue Varianten fast nur im Happy Path (z. B. `Rechnung korrigieren` 25/25, `Wareneingang Lager` 59/59), E3 nie mit Nachbestellung | P2 | erledigt 30.11.2026 (J1, Daten v2.2.0) |
 | G5 | R5: Teillieferung zählt bei E8 als Versand, bei E3, E5, E12 nicht. Als Annahme festhalten | P2 | erledigt 29.11.2026 (J2, spec_v2 v2.1.1) |
-| G6 | R6: E12 ohne Durchlaufzeit nach Wareneingang | P3 | entschieden 29.11.2026 (J3): als Limitation dokumentieren |
+| G6 | R6: E12 ohne Durchlaufzeit nach Wareneingang | P3 | erledigt 30.11.2026 (J3, Limitation in `docs/prozessmodelle_v1_v2.md` Abschnitt 4) |
 | G7 | R7: UiPath-Abgleich präzisiert («Down payment request», «Sales from Stock» schliesst Nachbestellung aus) | P1 | erledigt 29.11.2026 |
 | G8 | R8: Rang von E7 gegenüber E5 und E12 in der Spec nicht geregelt (Code: E7 vor allen) | P3 | erledigt 29.11.2026 (J2, spec_v2 v2.1.1) |
 | G9 | R9: E9 nicht an `Rechnung stellen` gebunden, Beträge nicht zeitparametrisiert | P3 | erledigt 29.11.2026 (J2, spec_v2 v2.1.1) |
 | G10 | R10: 29 von 33 möglichen Triggerpaaren kommen im Log nicht vor | P3 | Limitation |
 | G11 | R11: Leere Felder werden in `detect_v2` als 0 gelesen (E2, E6 feuern) | P3 | erledigt 29.11.2026 (J5, detect_v2 v0.3) |
 | G12 | R12: Parameter in Erkennung und Generator fest codiert. Test Erkennung gegen Spec ergänzt | P3 | teilweise erledigt 29.11.2026 |
-| G13 | R13: E8 als `judgement` geführt, aber feste Aktion ohne Kontext | P3 | entschieden 29.11.2026 (J4): in der Auswertung deterministisch (mit C4) |
-| G14 | R14: E9 feuert auf abgeschlossenen Fällen (12 von 40). E5 am selben Tag in v2: 10 von 20 (vgl. D1) | P3 | entschieden 29.11.2026 (J3): als Limitation dokumentieren |
+| G13 | R13: E8 als `judgement` geführt, aber feste Aktion ohne Kontext | P3 | erledigt 30.11.2026 (J4, Regel in `docs/prozessmodelle_v1_v2.md` Abschnitt 4; umsetzen mit C4, Spec-Typ mit A1) |
+| G14 | R14: E9 feuert auf abgeschlossenen Fällen (12 von 40). E5 am selben Tag in v2: 10 von 20 (vgl. D1) | P3 | erledigt 30.11.2026 (J3, Limitation in `docs/prozessmodelle_v1_v2.md` Abschnitt 4) |
 | G15 | R19: Commits `4f803ea` und `7e41d45` enthalten `Co-Authored-By`. Historie nicht umschreiben | P3 | entschieden 29.11.2026 (J6), keine Umsetzung nötig |
 | G16 | R15, R16: Grenzfall E12 mit Restock am Wochenende (7 von 11), Zahlungsziel der Grenzfälle E11 nachträglich gesetzt | P3 | R15 erledigt 30.11.2026 (J1, Werktag), R16 Limitation |
 | G17 | R17, R18, R20: Doku-Formulierungen, README, unbenutzter Import | P3 | erledigt 29.11.2026 |
