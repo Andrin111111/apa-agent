@@ -464,6 +464,7 @@ Status-Werte: offen / in Arbeit / erledigt / zurückgestellt. Referenz-BPMN: wir
 | 29.11.2026 | Umsetzung J2 und J5: `spec_v2.yaml` v2.1.1 (Teillieferung als Annahme, E7 vor allen Typen, E9 an `Rechnung stellen` gebunden, Pflichtfelder), `detect_v2` v0.3 (Fehler bei leeren Pflichtfeldern), 137 Tests | Entscheid Jan vom 29.11.2026. Daten v2 bytegleich, Erkennungen unverändert. J1, J3, J4 offen | umgesetzt |
 | 30.11.2026 | Umsetzung J1: Daten v2.2.0 (`spec_v2.yaml` v2.2.0, nur `data_generation`). Negativfälle Retoure vor Rechnung und Storno bei Nachbestellung, E8 nach Teillieferung, E3 mit verspätetem Wareneingang, neue Varianten in E-Typen, Grenzfall E12 am Werktag. 16'393 Events, Validierung 36 von 36, 139 Tests | Entscheid Jan vom 29.11.2026. Alle Regeln aus v2.1.0 entscheiden jetzt über Fälle (Datenmutanten 6 bis 16 Fälle statt 0). Fall-IDs neu gezogen. J3, J4 offen | umgesetzt |
 | 30.11.2026 | Umsetzung J3 und J4 (nur Doku, `docs/prozessmodelle_v1_v2.md` Abschnitt 4): E12 ohne Durchlaufzeit und E9 (und E5) auf abgeschlossenen Fällen als Limitation, `lead_days` nicht umgesetzt. E8 zählt in der Auswertung als deterministisch | Entscheid Jan vom 29.11.2026. Spec-Typ E8 bleibt `judgement` bis A1. J1 bis J6 damit erledigt, A1 und A2 offen | umgesetzt |
+| 30.11.2026 | Freigabe Prozess v2: A1 `spec_v2.yaml` v2.3.0 freigegeben, E8 `deterministic`. A2 Aktionsmengen E8 bis E12 freigegeben, E11 neu A5 an Buchhaltung (A4, A2 zusätzlich). A3 Auswertung E2, E3, E6, E8 bis E12. A4 E5 und E7 nicht ausgewertet. Q1 bis Q5 beantwortet (`docs/wandel_v1_v2.md` Abschnitt 9). C5 Anzahlung bewusst weggelassen, R10 und R16 Limitation, Quellen B2 und B5 vor dem Schreiben, Sensitivität nach C1 bis C4 | Q1 (Jan): komplexerer, praxisnäherer Prozess, um die agentische Prozessautomatisierung weiter zu testen. Übrige Punkte gemäss Empfehlung. Ground Truth: nur 30 E11-Zeilen geändert | entschieden (Jan) |
 
 ## 15. Offene Punkte und Fragen an den Dozenten
 
@@ -486,7 +487,7 @@ Status-Werte: offen / in Arbeit / erledigt / zurückgestellt. Referenz-BPMN: wir
 - [ ] Genaues Datum Schlussabgabe Januar 2027
 - [ ] Namen der anderen zwei Gruppenmitglieder und Verteilung der Aufgaben ab K7
 - [ ] Datenschutz: bei synthetischen Daten voraussichtlich unkritisch, bei Dozent bestätigen
-- [ ] Prozess v2 (Entwurf 22.11.2026, `spec/spec_v2.yaml`, `data/v2/`): Freigabe durch Jan. Danach Baseline, Agent-Prompt, Guardrail-Schema (neue Typen E8 bis E12, Rolle Vertrieb als Eskalationsziel) und Pilot v2. Zu entscheiden: Aktionsmengen E8 bis E12 (Entwurf in der Spec), Ausnahmequote 18,5 %
+- [x] Prozess v2 (Entwurf 22.11.2026, `spec/spec_v2.yaml`, `data/v2/`): Freigabe durch Jan. Danach Baseline, Agent-Prompt, Guardrail-Schema (neue Typen E8 bis E12, Rolle Vertrieb als Eskalationsziel) und Pilot v2. Zu entscheiden: Aktionsmengen E8 bis E12 (Entwurf in der Spec), Ausnahmequote 18,5 % Erledigt 30.11.2026: `spec_v2.yaml` v2.3.0 freigegeben, Aktionsmengen freigegeben (E11 mit A5 an Buchhaltung).
 
 ## 16. Risiken und kritische Punkte
 

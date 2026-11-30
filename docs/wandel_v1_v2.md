@@ -6,7 +6,7 @@ Stand 29.11.2026, Branch `prozess-v2`. Grundlage für die schriftliche Arbeit. J
 - **Dokumentiert**: Motivation steht in Commit, Spec-Kommentar oder Kontextdokument.
 - **Vermutung**: nicht belegt, von mir abgeleitet. Dazu jeweils eine offene Frage an Jan (Abschnitt 9).
 
-Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec_v2.yaml` v2.2.0 (der Review bezog sich auf v2.1.0), `KD` = `docs/WI-Projekt_Zwischenpraesentation_Kontext_und_Plan.md`, `PM` = `docs/prozessmodelle_v1_v2.md`, `OP` = `docs/offene_punkte.md`, `RR` = `out/v2/review_report.md`.
+Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec_v2.yaml` v2.3.0, freigegeben 30.11.2026 (der Review bezog sich auf v2.1.0), `KD` = `docs/WI-Projekt_Zwischenpraesentation_Kontext_und_Plan.md`, `PM` = `docs/prozessmodelle_v1_v2.md`, `OP` = `docs/offene_punkte.md`, `RR` = `out/v2/review_report.md`.
 
 ---
 
@@ -54,15 +54,15 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 | Pilot, Demo und Folien bleiben auf v1 | Dokumentiert | `spec2` Zeile 3; README «Prozess v2» |
 | Quote 18,5 % statt 30 %, «näher an der Praxis» | Dokumentiert, aber ohne Beleg: keine Studie gefunden | `spec2` Zeile 14; PM Abschnitt 4 «Ausnahmequote» |
 | E8 und E9 standen seit der Erstfassung im Backlog (E8 «Unbekannte Abweichung, z. B. Stornierung nach Versand», E9 «Preisabweichung») | Fakt | KD Abschnitt 5.3; KD Änderungslog 0.1 (E1 bis E9) |
-| E8 wird als Backlog-Fall «unbekannte Abweichung» übernommen | Dokumentiert | `spec2` Kommentar bei E8 |
+| E8 wird als Backlog-Fall «unbekannte Abweichung» übernommen, aber auf «Storno nach Versand» mit fester Aktion eingeengt. Seit v2.3.0 als `deterministic` geführt | Dokumentiert | `spec2` Kommentar bei E8; Entscheid A1 vom 30.11.2026 |
 | E10 bis E12 sind neu, aus Fachwissen entworfen, ohne Quelle | Fakt | PM Abschnitt 4 «Ausnahmetypen»; OP B9 |
 | Kausale Ketten «Ursache vor Symptom», der Agent soll die Ursache bearbeiten | Dokumentiert | `spec2` `multi_trigger_rationale` |
 | E12 als Frühwarnung vor E3 | Dokumentiert | `spec2` E12 `note` |
 | E3 schliesst Storno aus, «sonst Fehlalarm, sobald der Liefertermin verstreicht» | Dokumentiert | `spec2` E3 `change_v2` |
 | Volle Evaluation war für 1000 Fälle (v1) bis Januar geplant | Fakt | KD Abschnitt 10 «Pilot» |
-| Warum v1 nicht reichte (zu wenige Typen, nur 3 Varianten, kein Bezug zu Beträgen, 30 %) | **nicht belegt** | Vermutung: Die Schlussabgabe soll realistischere Prozessvielfalt und mehr deterministische Typen zeigen; On-Boarding betont «Prozesse laufen selten wie definiert» (KD Abschnitt 1). Frage Q1 |
-| Warum 2000 Fälle statt 1000 | **nicht belegt** | Vermutung: Bei 18,5 % und 10 Typen bleiben sonst zu wenige Fälle je Typ (E8 hätte 10). Frage Q2 |
-| Warum gerade E10 bis E12 und nicht E1 oder E4 aus dem Backlog | **nicht belegt** | Vermutung: E10 bis E12 nutzen die neuen Attribute (Beträge, Restock), E1 und E4 bräuchten keine Prozesserweiterung. Frage Q3 |
+| Anlass für v2: Gewünscht war ein komplexerer, praxisnäherer Prozess, um die agentische Prozessautomatisierung weiter zu testen | Dokumentiert (Antwort Jan, 30.11.2026) | Q1 |
+| Warum 2000 Fälle und 18,5 %: Die Quote ist die Summe der Einzelanteile je Typ, kein gesetzter Zielwert. Die Fallzahl sichert mindestens 20 Fälle je Typ (bei 1000 hätte E8 nur 10) | Nachträgliche Begründung aus dem Review, von Jan übernommen (30.11.2026) | `spec2` `distribution`; Q2 |
+| Warum E10 bis E12 und nicht E1 oder E4: E10 bis E12 decken die neuen Prozessphasen ab (Zahlung, Retoure, Lager). E1 (fehlendes Pflichtattribut) widerspricht J5, die Erkennung bricht dann mit einem Fehler ab. E4 ist nur eine Zählregel | Nachträgliche Begründung aus dem Review, von Jan übernommen (30.11.2026) | KD Abschnitt 5.3; Q3 |
 
 ---
 
@@ -97,10 +97,10 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 | E5 Rechnung vor Versand | unverändert | erste Rechnung vor erstem Versand oder ohne Versand | A6 Buchhaltung + A7 | wie v1, weiter nur Konzept | Priorität 2, vor allen Zahlungsthemen |
 | E6 Zahlungsverzug | unverändert | Rechnungsdatum + Zahlungsziel < Stichtag, kein Zahlungseingang | je Freitext-Kategorie | wie v1; neu kann Mahnung Stufe 2 im Verlauf stehen | unterliegt E8, E5, E11, E9 (Symptom). Mit E10 unvereinbar |
 | E7 Zielkonflikt | unverändert | E2 und E3 | offen (Labeling) | wie v1 | Rang gegenüber E5, E12 in der Spec offen (RR R8) |
-| E8 Storno nach Versand | neu (Backlog) | erstes Storno nach erstem Versand oder erster Teillieferung | A6 Vertrieb | Dokumentiert: Ware ist unterwegs, Vertrieb klärt Rücksendung oder Rücknahme der Stornierung | höchste Priorität; als `judgement` geführt, aber mit fester Aktion (RR R13) |
+| E8 Storno nach Versand | neu (Backlog) | erstes Storno nach erstem Versand oder erster Teillieferung | A6 Vertrieb | Dokumentiert: Ware ist unterwegs, Vertrieb klärt Rücksendung oder Rücknahme der Stornierung | höchste Priorität; bis v2.2.0 als `judgement` geführt, aber mit fester Aktion (RR R13), seit v2.3.0 `deterministic` |
 | E9 Preisabweichung | neu (Backlog) | `invoice_amount > 0` und Abweichung > 1 CHF, seit v2.1.1 nur mit `Rechnung stellen` | A5 Buchhaltung, A5+A2 | Dokumentiert: Rechnung korrigieren | Ursache für E6 und E10; nach `Rechnung korrigieren` gilt der korrekte Betrag |
 | E10 Unterzahlung | neu | Zahlungseingang und Rechnung − Gutschrift − Zahlung > 1 CHF | A1 | Dokumentiert: Grund beim Kunden anfragen (Skonto, Abzug, Teilzahlung) | berücksichtigt die Gutschrift; unterliegt E9 |
-| E11 Retoure ohne Gutschrift | neu | Rechnung vor der letzten Retoure, keine Gutschrift danach, mehr als 10 Tage | A4, A4+A2 | Dokumentiert: Gutschrift setzt Rechnung voraus | Ursache für E6 («Kunde hält Zahlung bis zur Gutschrift zurück», `src/generate_log_v2.py:659`) |
+| E11 Retoure ohne Gutschrift | neu | Rechnung vor der letzten Retoure, keine Gutschrift danach, mehr als 10 Tage | A5 Buchhaltung, A5+A2, A5+A4, A5+A4+A2 (seit v2.3.0; bis v2.2.0 A4, A4+A2) | Dokumentiert: Gutschrift setzt Rechnung voraus | Ursache für E6 («Kunde hält Zahlung bis zur Gutschrift zurück», `src/generate_log_v2.py:659`) |
 | E12 Verfügbarkeitsengpass | neu | Nachbestellung, kein Wareneingang, kein Versand, kein Storno, `restock_date >= promised_delivery_date` | A2, A2+A4 | Dokumentiert: Frühwarnung vor E3, Kunde vorab informieren | letzte Priorität; Durchlaufzeit nach Wareneingang nicht berücksichtigt (RR R6) |
 
 ---
@@ -154,18 +154,18 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 
 | Nr | Entscheid oder Annahme | Status | Quelle |
 |---|---|---|---|
-| W1 | v2 parallel zu v1, v1 bleibt bytegleich | entschieden (im Commit umgesetzt), Freigabe der Spec offen | Commit `4f803ea`; OP A1 |
-| W2 | Ausnahmequote 18,5 % | Vorschlag | `spec2`; OP B1 |
-| W3 | Aktionsmengen E8 bis E12 | Vorschlag | `spec2`; OP A2 |
-| W4 | Auswertungsumfang E2, E3, E6, E8 bis E12 | Vorschlag | `spec2` `meta.evaluated_types`; OP A3 |
-| W5 | Priorität Ursache vor Symptom | Vorschlag | `spec2` `multi_trigger_priority` |
+| W1 | v2 parallel zu v1, v1 bleibt bytegleich | entschieden (im Commit umgesetzt), Freigabe der Spec offen | entschieden (im Commit umgesetzt), Spec freigegeben 30.11.2026 (A1) | Commit `4f803ea`; OP A1 |
+| W2 | Ausnahmequote 18,5 % | Vorschlag | freigegeben mit der Spec 30.11.2026 (A1), Begründung Q2 | `spec2`; OP B1 |
+| W3 | Aktionsmengen E8 bis E12 | Vorschlag | freigegeben 30.11.2026 (A2), E11 neu mit A5 an Buchhaltung | `spec2`; OP A2 |
+| W4 | Auswertungsumfang E2, E3, E6, E8 bis E12 | Vorschlag | freigegeben 30.11.2026 (A3), E5 und E7 nicht ausgewertet (A4) | `spec2` `meta.evaluated_types`; OP A3, A4 |
+| W5 | Priorität Ursache vor Symptom | Vorschlag | freigegeben mit der Spec 30.11.2026 (A1) | `spec2` `multi_trigger_priority` |
 | W6 | Beträge als Stand am Stichtag (0, wenn das Event fehlt) | Annahme | `spec2` `snapshot.amounts` |
 | W7 | Teillieferung zählt bei E8 als Versand, bei E3, E5, E12 nicht | entschieden und umgesetzt 29.11.2026 (J2): Annahme in `spec2` v2.1.1 `detection.partial_delivery` | `spec2`; RR R5, J2 |
 | W8 | E7 vor allen Typen | entschieden und umgesetzt 29.11.2026 (J2, `detection.precedence`) | RR R8, J2 |
 | W9 | E12 ohne Durchlaufzeit nach Wareneingang, E9 auch auf abgeschlossenen Fällen | entschieden 29.11.2026 (J3): Limitation, dokumentiert 30.11.2026 in PM Abschnitt 4 | RR R6, R14, J3 |
 | W10 | Neue Varianten nur im Happy Path und in einzelnen Typen | entschieden 29.11.2026 und umgesetzt 30.11.2026 (J1): Daten v2.2.0 | RR R2, R3, R4, R15, J1 |
 | W11 | Generator-Parameter ausserhalb der Spec (GEN2) | Annahme | `src/generate_log_v2.py:41-70` |
-| W12 | E8 in der Auswertung als deterministisch | entschieden 29.11.2026 (J4), dokumentiert 30.11.2026 in PM Abschnitt 4; Spec-Typ bleibt `judgement` (A1) | RR R13, J4 |
+| W12 | E8 in der Auswertung als deterministisch | entschieden 29.11.2026 (J4), dokumentiert 30.11.2026 in PM Abschnitt 4; Spec-Typ seit v2.3.0 `deterministic` (A1) | RR R13, J4 |
 | W13 | E9 an `Rechnung stellen` binden | entschieden und umgesetzt 29.11.2026 (J2, E9-Trigger v2.1.1) | RR R9, J2 |
 | W14 | Fehlende Felder in `detect_v2` mit Fehler statt 0 | entschieden und umgesetzt 29.11.2026 (J5, `detection.missing_values`, `detect_v2` v0.3) | RR R11, J5 |
 | W15 | Commit-Historie mit Attribution bleibt | entschieden 29.11.2026 (J6) | RR R19, J6 |
@@ -236,3 +236,11 @@ Die neuen Punkte aus diesem Review stehen in `docs/offene_punkte.md` (Abschnitte
 | Q3 | Warum E10 bis E12 und nicht E1 oder E4 aus dem Backlog? | Abschnitt 2 |
 | Q4 | Bleibt v1 in der Arbeit als Iteration 1 (Pilot) und v2 als Iteration 2? | Abschnitt 6, Struktur der Arbeit |
 | Q5 | Wer hat v2 erstellt und geprüft (Commits von Gruppenkonten), und was war der Anlass für v2.1.0 eine Stunde nach v2.0.0? | Abschnitt 5, Rollen in der Gruppe |
+
+**Antworten (Jan, 30.11.2026)**
+
+- **Q1:** Gewünscht war ein komplexerer, praxisnäherer Prozess, um die agentische Prozessautomatisierung weiter zu testen. Eingetragen in Abschnitt 2.
+- **Q2:** Begründung aus dem Review übernommen: 18,5 % ist die Summe der Einzelanteile, 2000 Fälle sichern mindestens 20 Fälle je Typ.
+- **Q3:** Begründung aus dem Review übernommen: E10 bis E12 decken Zahlung, Retoure und Lager ab. E1 widerspricht J5, E4 ist nur eine Zählregel.
+- **Q4:** Ja. v1 ist Iteration 1 (Pilot, Zwischenpräsentation), v2 ist Iteration 2 (Schlussabgabe).
+- **Q5:** Empfehlung übernommen: Rollen in der Arbeit kurz nennen. Fakt aus `git log`: v2.0.0 über das Konto `vumin001`, v2.1.0 über `minhsang-03` (beide 23.11.2026). Review, v2.1.1 bis v2.3.0 und Freigabe durch Jan (29. und 30.11.2026). Offen: Namen und Aufgaben der Gruppenmitglieder (KD Abschnitt 15). Der Anlass für v2.1.0 bleibt Vermutung (Selbstprüfung).

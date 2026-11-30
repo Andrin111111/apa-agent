@@ -140,6 +140,8 @@ Neu abgedeckt: 10 von 24 Zeilen hatten vorher keinen Test, 12 weitere erhalten z
 
 **Umsetzung 30.11.2026 (Paket 3):** J3 und J4 sind dokumentiert in `docs/prozessmodelle_v1_v2.md` Abschnitt 4 (Zahlen aus Daten v2.2.0: 11 Grenzfälle E12 ohne Durchlaufzeit, E9 abgeschlossen 14 von 40, E5 12 von 20). E8 zählt in der Auswertung als deterministisch, der Spec-Typ bleibt `judgement` bis zur Freigabe A1. `lead_days` ist nicht umgesetzt. Damit sind J1 bis J6 erledigt.
 
+**Freigabe der Spec 30.11.2026:** Jan hat `spec_v2.yaml` freigegeben (v2.3.0, A1 bis A4). E8 ist jetzt `deterministic`, E11 hat A5 an die Buchhaltung (Ground Truth: nur 30 E11-Zeilen geändert).
+
 | Nr | Frage | Empfehlung |
 |---|---|---|
 | J1 | Daten v2.2.0 neu erzeugen: Varianten in E11 und E12, neue Varianten in passende E-Typen, Negativ- und Grenzfälle für die Regeln aus v2.1.0, Werktag beim Grenzfall E12 (R2, R3, R4, R15) | ja, vor Pilot v2 und Baseline v2. Danach Tests und Validierung erneut laufen lassen |

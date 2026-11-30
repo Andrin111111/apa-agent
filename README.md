@@ -45,9 +45,9 @@ Kontext, Entscheide und Plan: `docs/WI-Projekt_Zwischenpraesentation_Kontext_und
 
 Nach jeder Änderung an `data/freitext_vorlagen.yaml` oder `spec/spec.yaml`: Generator und Validierung neu laufen lassen.
 
-## Prozess v2 (Entwurf, Schlussabgabe)
+## Prozess v2 (Schlussabgabe)
 
-Erweiterter O2C-Prozess parallel zu v1. v1 (`spec/spec.yaml`, `data/`) bleibt unverändert, Pilot, Demo und Folien bleiben gültig. Freigabe durch Jan offen.
+Erweiterter O2C-Prozess parallel zu v1. v1 (`spec/spec.yaml`, `data/`) bleibt unverändert, Pilot, Demo und Folien bleiben gültig. `spec_v2.yaml` v2.3.0 ist von Jan freigegeben (30.11.2026). Ausgewertet werden E2, E3, E6, E8 bis E12, E5 und E7 bleiben Konzept.
 
 | Zweck | Befehl |
 |---|---|
