@@ -31,9 +31,9 @@ Schwere: **hoch** = Ergebnis falsch oder Aussage nicht haltbar, **mittel** = bee
 | Nr | Befund | Schwere | Beleg (Datei:Zeile) | Vorschlag | Status |
 |---|---|---|---|---|---|
 | R1 | Die Validierung prüft die Trigger mit `detect_v2.evaluate`, also mit dem Prüfling selbst. v1 hatte in `validate_log.py` eine dritte Implementierung und Mutanten (`detect_checks.py`), v2 hat beides nicht. Generator und Erkennung stammen vom selben Autor (Claude) nach derselben Spec. 32/32 belegt daher nur Übereinstimmung, keine Richtigkeit | mittel | `src/validate_log_v2.py:5-7`, `:24`, `:131` | Zweites Orakel nach Spec-Text als Test (erledigt, R1 bleibt als Limitation, da gleicher Autor). Test durch eine Person ohne Kenntnis der Regeln (Kontextdokument Abschnitt 16) | behoben (Test), Limitation |
-| R2 | Die Präzisierungen von v2.1.0 wirken in den Daten nicht. Mutanten ohne Rechnungsbedingung bei E11, ohne Wareneingang oder Storno bei E12 und ohne Teillieferung bei E8 ergeben je 0 abweichende Fälle. Kein Fall im Log hat Storno nach Teillieferung, Retoure vor Rechnung oder Wareneingang mit `restock_date >= promised_delivery_date`. Nur Unit-Tests sichern diese Regeln | mittel | `spec/spec_v2.yaml:17-21`; Daten: 0 Fälle mit Teillieferung und Storno | Grenz- und Negativfälle im Happy Path ergänzen (Retoure vor Rechnung, Nachbestellung mit Wareneingang und spätem Restock), E8 teils nach Teillieferung. Erfordert neue Daten (v2.2.0) | entschieden (J1) |
-| R3 | Leakage E11: alle 30 E11-Fälle haben dieselbe Spur (9 Events, ERF bis RET, keine Variante). Dieselbe Spur haben nur noch 11 Happy-Path-Grenzfälle. E12: 2 Spuren, ebenfalls nur 11 Happy-Path-Fälle gleich | mittel | `src/generate_log_v2.py:645-663` (kein `variant_aendern`), `:666-684` | Auch in E11 `variant_aendern` und Teillieferung wie in den anderen Typen (v1-Regel `other_variant_share`) | entschieden (J1) |
-| R4 | Leakage durch neue Varianten: Sie kommen fast nur im Happy Path vor. `Rechnung korrigieren` 25/25 Happy Path, `Wareneingang Lager` 59/59, `Teillieferung` 48/51, `Mahnung Stufe 2` 29/44, `Auftrag stornieren` 69/89. Die Leakage-Vorsorge aus v1 (15 % Variante auch in E-Typen) deckt nur `Auftrag aendern` ab. E3 hat nie eine Nachbestellung, obwohl fehlender Bestand der naheliegende Grund einer Lieferverzögerung ist | mittel | `src/generate_log_v2.py:445-449`, `:473-487`; Kontextdokument Abschnitt 8 «Varianten» | Neue Varianten in passende E-Typen streuen (z. B. Nachbestellung mit Wareneingang in E3, Rechnungskorrektur in E6 und E10, Mahnung Stufe 2 in E10). Für die deterministische Erkennung ohne Wirkung, für den Agenten (Variante b, Ablation) relevant | entschieden (J1) |
+| R2 | Die Präzisierungen von v2.1.0 wirken in den Daten nicht. Mutanten ohne Rechnungsbedingung bei E11, ohne Wareneingang oder Storno bei E12 und ohne Teillieferung bei E8 ergeben je 0 abweichende Fälle. Kein Fall im Log hat Storno nach Teillieferung, Retoure vor Rechnung oder Wareneingang mit `restock_date >= promised_delivery_date`. Nur Unit-Tests sichern diese Regeln | mittel | `spec/spec_v2.yaml:17-21`; Daten: 0 Fälle mit Teillieferung und Storno | Grenz- und Negativfälle im Happy Path ergänzen (Retoure vor Rechnung, Nachbestellung mit Wareneingang und spätem Restock), E8 teils nach Teillieferung. Erfordert neue Daten (v2.2.0) | umgesetzt 30.11.2026 (J1, Daten v2.2.0) |
+| R3 | Leakage E11: alle 30 E11-Fälle haben dieselbe Spur (9 Events, ERF bis RET, keine Variante). Dieselbe Spur haben nur noch 11 Happy-Path-Grenzfälle. E12: 2 Spuren, ebenfalls nur 11 Happy-Path-Fälle gleich | mittel | `src/generate_log_v2.py:645-663` (kein `variant_aendern`), `:666-684` | Auch in E11 `variant_aendern` und Teillieferung wie in den anderen Typen (v1-Regel `other_variant_share`) | umgesetzt 30.11.2026 (J1, Daten v2.2.0) |
+| R4 | Leakage durch neue Varianten: Sie kommen fast nur im Happy Path vor. `Rechnung korrigieren` 25/25 Happy Path, `Wareneingang Lager` 59/59, `Teillieferung` 48/51, `Mahnung Stufe 2` 29/44, `Auftrag stornieren` 69/89. Die Leakage-Vorsorge aus v1 (15 % Variante auch in E-Typen) deckt nur `Auftrag aendern` ab. E3 hat nie eine Nachbestellung, obwohl fehlender Bestand der naheliegende Grund einer Lieferverzögerung ist | mittel | `src/generate_log_v2.py:445-449`, `:473-487`; Kontextdokument Abschnitt 8 «Varianten» | Neue Varianten in passende E-Typen streuen (z. B. Nachbestellung mit Wareneingang in E3, Rechnungskorrektur in E6 und E10, Mahnung Stufe 2 in E10). Für die deterministische Erkennung ohne Wirkung, für den Agenten (Variante b, Ablation) relevant | umgesetzt 30.11.2026 (J1, Daten v2.2.0) |
 | R5 | Teillieferung uneinheitlich: Für E8 zählt sie als Versand (v2.1.0), für E3, E5 und E12 nicht (Wortlaut «'Versenden' not in events»). Folge: Teillieferung ohne Versenden löst E3 und E12 aus, eine Rechnung nach Teillieferung vor dem Versand löst E5 aus. Im Log kommt Teillieferung ohne Versenden nicht vor (0 Fälle) | mittel | `spec/spec_v2.yaml:125`, `:132`, `:154`, `:181`; `src/detect_v2.py:92`, `:94`, `:99`, `:112` | Als Annahme festhalten: E8 Teillieferung = Versand (Ware beim Kunden), E3 und E12 nicht (Rest fehlt noch), E5 Teilrechnung offen. Tests sichern den Wortlaut | umgesetzt 29.11.2026 (J2, v2.1.1) |
 | R6 | E12 ignoriert die Durchlaufzeit. Ware, die einen Tag vor dem Liefertermin eintrifft, gilt als rechtzeitig, obwohl Kommissionieren (Median 14 Arbeitsstunden) und Transport (Liefertermin 1 bis 5 Tage nach Versand) folgen. Die 11 Happy-Path-Grenzfälle E12 (`restock = promised - 1`) wären fachlich verspätet | mittel | `spec/spec_v2.yaml:181`; `src/generate_log_v2.py:401`, `:281-282`; `src/generate_log.py` GEN `step_hours` | Entweder Parameter `lead_days` (`restock_date + lead_days >= promised`) oder als Vereinfachung dokumentieren | entschieden (J3) |
 | R7 | UiPath-Abgleich teils ungenau: Das zweite Modell heisst «Down payment request», die Version 2021.10 steht nur in der URL, die Teilprozesse sind als Beispiele («for example») genannt. Wichtiger: Die Variante «Sales from Stock» schliesst Abläufe, in denen Ware erst bestellt wird, ausdrücklich aus. Nachbestellung und Wareneingang (Basis von E12) liegen also ausserhalb der Referenzvariante | mittel | `docs/prozessmodelle_v1_v2.md:199-216`, `:234-236` (vor der Korrektur) | Doku korrigiert, Zeile «ausgeschlossen durch Sales from Stock» ergänzt | behoben |
@@ -44,7 +44,7 @@ Schwere: **hoch** = Ergebnis falsch oder Aussage nicht haltbar, **mittel** = bee
 | R12 | Parameter doppelt gepflegt: `detect_v2.py` codiert Schwellen und Priorität fest, statt sie aus der Spec zu lesen. Der Generator codiert die Toleranz (±1, ±2) und Start und Datenabzug aus GEN v1 fest. Bei einer Spec-Änderung laufen die Teile auseinander | niedrig | `src/detect_v2.py:37-40`; `src/generate_log_v2.py:384`, `:386`, `:591`, `:633`, `:695`, `:744` | Test vergleicht die Konstanten der Erkennung mit der Spec (erledigt). Generator optional auf `params.tolerance_chf` umstellen | behoben (Test), Rest offen |
 | R13 | E8 ist als `judgement` geführt, hat aber genau eine Aktion (A6 Vertrieb) und keinen Kontext (kein Freitext, keine Abwägung). Für die Auswertung ist E8 deterministisch, ein Mehrwert des Agenten ist dort nicht messbar | niedrig | `spec/spec_v2.yaml:151-157` | Als deterministisch auswerten oder Kontext ergänzen. Herkunft aus Backlog «Unbekannte Abweichung» (Kontextdokument 5.3) nennen | entschieden (J4) |
 | R14 | E9 feuert auf abgeschlossenen Fällen (12 von 40 mit `Fall abschliessen`, Kunde hat den falschen Betrag bezahlt). Fachlich eine Nachkontrolle, keine laufende Ausnahme. Gleiches gilt in v1 für E5 (10 von 20 in v2) | niedrig | `src/generate_log_v2.py:601-603`; Daten | Akzeptieren und dokumentieren oder E9 auf laufende Fälle beschränken | entschieden (J3) |
-| R15 | Grenzfälle E12 im Happy Path: `restock_date = promised - 1` ohne Werktagsprüfung, 7 von 11 liegen auf einem Wochenende (Wareneingang wäre erst am Montag = Liefertermin) | niedrig | `src/generate_log_v2.py:401` | `bday_on_or_before` verwenden, mit nächster Datenerzeugung | entschieden (J1) |
+| R15 | Grenzfälle E12 im Happy Path: `restock_date = promised - 1` ohne Werktagsprüfung, 7 von 11 liegen auf einem Wochenende (Wareneingang wäre erst am Montag = Liefertermin) | niedrig | `src/generate_log_v2.py:401` | `bday_on_or_before` verwenden, mit nächster Datenerzeugung | umgesetzt 30.11.2026 (J1, Daten v2.2.0) |
 | R16 | Happy-Path-Grenzfälle E11 erhalten das Zahlungsziel nachträglich (kürzestes Ziel, das E6 vermeidet): 9 × 30, 2 × 14 Tage, nie 45 oder 60 | niedrig | `src/generate_log_v2.py:405-407` | Zur Kenntnis, kleiner Nebeneffekt | Limitation |
 | R17 | Doku: «nach Versand oder Rechnung endet der Fall oft ohne Abschluss». Im Log immer (20 von 20). «Bei Storno vor Versand Normalfall»: 36 von 69. E9-Trigger in der Tabelle ohne `invoice_amount > 0` | niedrig | `docs/prozessmodelle_v1_v2.md:129`, `:154` | Mit Zahlen formuliert | behoben |
 | R18 | README «11 Varianten:» listet nur die 8 neuen auf. Testzahl «44 Tests» veraltet (vor dem Review 57) | niedrig | `README.md:14`, `:61` | Formulierung und Zahl nachgeführt | behoben |
@@ -79,20 +79,21 @@ Je 10 Fälle E8, E9, E10, E11, E12 und 10 Happy-Path-Fälle mit Variante. Geprü
 
 **Auf den Daten** (Fälle, die bei falscher Regel von der Ground Truth abweichen; 0 heisst: die Daten würden den Fehler nicht aufdecken):
 
-| Mutant | Fälle |
-|---|---|
-| E2 `>=` statt `>` | 12 |
-| E3 Schwelle 3 statt 2 | 17 |
-| E3 ohne Storno-Ausschluss | 51 |
-| E6 `<=` statt `<` | 12 |
-| E8 ohne Teillieferung | **0** |
-| Toleranz 0 statt 1 (E9, E10) | 24 |
-| E10 ohne Gutschrift | 34 |
-| E11 ohne Rechnungsbedingung | **0** |
-| E11 `>= 10` statt `> 10` | 11 |
-| E12 ohne Wareneingang-Ausschluss | **0** |
-| E12 ohne Storno-Ausschluss | **0** |
-| E12 `>` statt `>=` | 6 |
+| Mutant | Fälle (Daten v2.1.0) | Fälle (Daten v2.2.0, nach J1) |
+|---|---|---|
+| E2 `>=` statt `>` | 12 | 12 |
+| E3 Schwelle 3 statt 2 | 17 | 20 |
+| E3 ohne Storno-Ausschluss | 51 | 49 |
+| E6 `<=` statt `<` | 12 | 16 |
+| E8 ohne Teillieferung | **0** | 6 |
+| Toleranz 0 statt 1 (E9, E10) | 24 | 24 |
+| E10 ohne Gutschrift | 34 | 29 |
+| E11 ohne Rechnungsbedingung | **0** | 12 |
+| E11 `>= 10` statt `> 10` | 11 | 11 |
+| E12 ohne Wareneingang-Ausschluss | **0** | 9 |
+| E12 ohne Storno-Ausschluss | **0** | 12 |
+| E12 `>` statt `>=` | 6 | 5 |
+| Teillieferung zählt bei E3 und E12 als Versand (Gegenteil der Annahme v2.1.1) | (nicht geprüft) | 16 |
 
 **Auf den Tests** (14 Mutanten in `detect_v2.py`, danach per Git zurückgesetzt): bisherige Tests erkennen 11 von 14, alte und neue zusammen 14 von 14. Nicht erkannt von den bisherigen Tests: Gutschrift zum gleichen Zeitpunkt wie die Retoure, Storno zum gleichen Zeitpunkt wie der Versand, Priorität E9 und E11 vertauscht.
 
@@ -134,6 +135,8 @@ Neu abgedeckt: 10 von 24 Zeilen hatten vorher keinen Test, 12 weitere erhalten z
 **Freigabe 29.11.2026:** Jan hat den Review freigegeben, J1 bis J6 gelten gemäss Empfehlung als entschieden. Umgesetzt ist noch nichts davon (J1 neue Daten, J2 Spec-Text v2.1.1, J5 Codeänderung, J3 und J4 Doku und Auswertung). Die Freigabe von `spec_v2.yaml` (A1) und der Aktionsmengen (A2) ist davon nicht berührt.
 
 **Umsetzung 29.11.2026 (Paket 1):** J2 und J5 sind umgesetzt (Commits `032c9c0`, `6bda472`). `spec_v2.yaml` v2.1.1 mit `detection.partial_delivery`, `detection.precedence` (E7 vor allen Typen), E9 mit `Rechnung stellen` und `detection.missing_values`. `detect_v2` v0.3 wirft bei leeren Pflichtfeldern einen Fehler. 10 neue Tests, gesamt 137, alle grün. Wird eine der Änderungen zurückgenommen, schlagen Tests fehl (5 von 5 Mutanten erkannt). Daten v2 bytegleich, Erkennungen unverändert, im Generation Report ändert nur die Versionszeile. Offen: J1, J3, J4.
+
+**Umsetzung 30.11.2026 (Paket 2):** J1 ist umgesetzt (Commits `a516293`, `f9d6e1d`), Daten v2.2.0 (`spec_v2.yaml` v2.2.0, nur `data_generation`, Trigger unverändert). Neu: Negativfälle im Happy Path (12 × Retoure vor Rechnung, 12 × Storno bei offener Nachbestellung), E8 nach Teillieferung (6), E3 mit verspätetem Wareneingang und mit Teillieferung, E12 mit Teillieferung und vor der Bestätigung, Varianten auch in E5, E6, E8 bis E11. Grenzfall E12 am Werktag (0 von 11 am Wochenende, vorher 7). Wirkung: Alle 13 Datenmutanten weichen ab (Tabelle Abschnitt 5, vorher 4 mit 0). E11 hat 9 statt 1 Spur, E12 7 statt 2, jede Variante kommt auch in Ausnahmefällen vor (z. B. `Rechnung korrigieren` 17 von 40, `Wareneingang Lager` 54 von 118). Validierung 36 von 36 (4 neue Prüfungen), 139 Tests grün. Nicht behoben: R10 (nur 4 Triggerpaare im Log), R16. Offen: J3, J4.
 
 | Nr | Frage | Empfehlung |
 |---|---|---|

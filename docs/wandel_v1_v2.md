@@ -6,7 +6,7 @@ Stand 29.11.2026, Branch `prozess-v2`. Grundlage für die schriftliche Arbeit. J
 - **Dokumentiert**: Motivation steht in Commit, Spec-Kommentar oder Kontextdokument.
 - **Vermutung**: nicht belegt, von mir abgeleitet. Dazu jeweils eine offene Frage an Jan (Abschnitt 9).
 
-Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec_v2.yaml` v2.1.1 (der Review bezog sich auf v2.1.0), `KD` = `docs/WI-Projekt_Zwischenpraesentation_Kontext_und_Plan.md`, `PM` = `docs/prozessmodelle_v1_v2.md`, `OP` = `docs/offene_punkte.md`, `RR` = `out/v2/review_report.md`.
+Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec_v2.yaml` v2.2.0 (der Review bezog sich auf v2.1.0), `KD` = `docs/WI-Projekt_Zwischenpraesentation_Kontext_und_Plan.md`, `PM` = `docs/prozessmodelle_v1_v2.md`, `OP` = `docs/offene_punkte.md`, `RR` = `out/v2/review_report.md`.
 
 ---
 
@@ -77,13 +77,13 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 | Attribute | 9 | 13 (`restock_date`, `invoice_amount`, `credit_note_amount`, `paid_amount`, Stand Stichtag) | Grundlage für E9, E10, E12 (Fakt aus den Triggern) | `spec2` `case_attributes`, `snapshot.amounts` |
 | Ausnahmetypen | E2, E3, E5, E6, E7 | dazu E8 bis E12, E3 geändert | siehe Abschnitt 4 | `spec2` `exceptions` |
 | Verteilung, Quote | 30 %, 5 Typen, 40 bis 80 Fälle je Typ | 18,5 %, 10 Typen, 20 bis 80 Fälle je Typ | «näher an der Praxis» (ohne Beleg) | `spec2` `data_generation`; PM 4 |
-| Fallzahl | 1000, 5905 Events | 2000, 16'110 Events | nicht belegt (Q2) | `out/v2/generation_report.md` |
+| Fallzahl | 1000, 5905 Events | 2000, 16'393 Events (v2.1.0: 16'110) | nicht belegt (Q2) | `out/v2/generation_report.md` |
 | Varianten im Happy Path | 25 % | 30 % | nicht belegt | `src/generate_log.py` GEN `hp`; `src/generate_log_v2.py` GEN2 `hp` |
-| Grenzfälle | 35 (E2, E3, E6) | 82 (E2, E3, E6, E9, E10, E11, E12) | Fakt, je neuer Schwelle ein Grenzfall | `out/v2/generation_report.md` Nr. 30 |
-| Erkennung | `src/detect.py`, Priorität E5 > E6 > E2 > E3, «kommt im Log nicht vor» | `src/detect_v2.py`, Priorität E8 > E5 > E11 > E9 > E10 > E6 > E2 > E3 > E12, im Log 52 Mehrfachtrigger | Ursache vor Symptom (dokumentiert) | `spec` `multi_trigger_priority`; `spec2` dito |
+| Grenzfälle | 35 (E2, E3, E6) | 82 (E2, E3, E6, E9, E10, E11, E12), seit v2.2.0 dazu 24 Negativfälle (Retoure vor Rechnung, Storno bei Nachbestellung) | Fakt, je neuer Schwelle ein Grenzfall, je Ausschlussregel ein Negativfall | `out/v2/generation_report.md` Nr. 30 |
+| Erkennung | `src/detect.py`, Priorität E5 > E6 > E2 > E3, «kommt im Log nicht vor» | `src/detect_v2.py`, Priorität E8 > E5 > E11 > E9 > E10 > E6 > E2 > E3 > E12, im Log 55 Mehrfachtrigger (v2.1.0: 52) | Ursache vor Symptom (dokumentiert) | `spec` `multi_trigger_priority`; `spec2` dito |
 | Ground Truth | ein Typ je Fall, Zielrollen Kundendienst, Credit Management, Buchhaltung | ein Typ je Fall, zusätzlich Ketten über `generator_tag` `chain_e6`, Zielrolle Vertrieb neu | Fakt | `spec2` `ground_truth_schema`; `src/validate_log_v2.py:135` |
-| Validierung | `src/validate_log.py`, eigene dritte Triggerimplementierung, Mutanten in `src/detect_checks.py`, 43 Prüfungen | `src/validate_log_v2.py` nutzt `detect_v2.evaluate`, keine Mutanten, 32 Prüfungen | nicht begründet; die Folge ist mehr Zirkularität (RR R1) | `src/validate_log_v2.py:5-7` |
-| Tests | 44 (Agent-Kern, Demo) | 13 v2-Tests, nach diesem Review 83 v2-Tests (gesamt 127), nach J2 und J5 93 (gesamt 137) | Fakt | `tests/test_detect_v2.py`, `tests/test_detect_v2_spec.py` |
+| Validierung | `src/validate_log.py`, eigene dritte Triggerimplementierung, Mutanten in `src/detect_checks.py`, 43 Prüfungen | `src/validate_log_v2.py` nutzt `detect_v2.evaluate`, keine Mutanten, 32 Prüfungen; seit v2.2.0 36, davon eine Prüfung, ob die Regeln aus v2.1.0 über Fälle entscheiden | nicht begründet; die Folge ist mehr Zirkularität (RR R1) | `src/validate_log_v2.py:5-7` |
+| Tests | 44 (Agent-Kern, Demo) | 13 v2-Tests, nach diesem Review 83 v2-Tests (gesamt 127), nach J2 und J5 93 (gesamt 137), nach J1 95 (gesamt 139) | Fakt | `tests/test_detect_v2.py`, `tests/test_detect_v2_spec.py` |
 | Agent, Baseline, Metriken, Pilot | vorhanden | noch nicht | Dokumentiert: folgt nach Freigabe | `spec2` Zeile 15; OP C1 bis C4 |
 
 ---
@@ -93,7 +93,7 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 | Typ | Status | Definition und Trigger (`spec2`) | Aktionen | Begründung | Abgrenzung |
 |---|---|---|---|---|---|
 | E2 Kreditlimit | unverändert | `order_value + open_items > credit_limit` | A6 Credit Management | wie v1 | keine Stadiumsbedingung (AN2), kann formal mit jedem Typ zusammenfallen, unterliegt E8, E5, E11, E9, E10, E6 |
-| E3 Lieferverzögerung | geändert | Frist < 2 Tage, kein `Versenden`, **kein `Auftrag stornieren`** | A4, A2, A4+A2 | Dokumentiert: sonst Fehlalarm, sobald der Termin eines stornierten Auftrags verstreicht. Wirkung im Log: 51 Fälle würden ohne Ausschluss fälschlich auslösen (RR Abschnitt 5) | vor E12 (Termin droht unmittelbar); Teillieferung zählt nicht als Versand (RR R5) |
+| E3 Lieferverzögerung | geändert | Frist < 2 Tage, kein `Versenden`, **kein `Auftrag stornieren`** | A4, A2, A4+A2 | Dokumentiert: sonst Fehlalarm, sobald der Termin eines stornierten Auftrags verstreicht. Wirkung im Log: 51 Fälle (v2.2.0: 49) würden ohne Ausschluss fälschlich auslösen (RR Abschnitt 5) | vor E12 (Termin droht unmittelbar); Teillieferung zählt nicht als Versand (RR R5) |
 | E5 Rechnung vor Versand | unverändert | erste Rechnung vor erstem Versand oder ohne Versand | A6 Buchhaltung + A7 | wie v1, weiter nur Konzept | Priorität 2, vor allen Zahlungsthemen |
 | E6 Zahlungsverzug | unverändert | Rechnungsdatum + Zahlungsziel < Stichtag, kein Zahlungseingang | je Freitext-Kategorie | wie v1; neu kann Mahnung Stufe 2 im Verlauf stehen | unterliegt E8, E5, E11, E9 (Symptom). Mit E10 unvereinbar |
 | E7 Zielkonflikt | unverändert | E2 und E3 | offen (Labeling) | wie v1 | Rang gegenüber E5, E12 in der Spec offen (RR R8) |
@@ -105,7 +105,7 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 
 ---
 
-## 5. Verlauf innerhalb von v2: v2.0.0 bis v2.1.1
+## 5. Verlauf innerhalb von v2: v2.0.0 bis v2.2.0
 
 | | v2.0.0 | v2.1.0 | Quelle |
 |---|---|---|---|
@@ -125,6 +125,8 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 
 **v2.1.1 (Fakt).** Klarstellung nach dem Review, Entscheide J2 und J5 vom 29.11.2026, Commit `032c9c0`. Teillieferung zählt nur bei E8 als Versand, bei E3, E5 und E12 nur `Versenden` (`detection.partial_delivery`, Annahme). E7 geht allen Typen vor (`detection.precedence`). E9 verlangt zusätzlich `Rechnung stellen` im Log bis `now`. Leere Pflichtfelder führen zu einem Fehler, leere Beträge gelten als 0 (`detection.missing_values`). Wirkung auf die Daten: keine (bytegleich, Erkennungen unverändert). Wirkung auf die Erkennung: nur bei `now` vor der Rechnung (E9) und bei unvollständigen Fällen (Fehler statt stiller 0).
 
+**v2.2.0 (Fakt).** Neue Daten nach Entscheid J1 vom 29.11.2026, Commits `a516293` und `f9d6e1d` vom 30.11.2026. Nur `data_generation` und Generator, Trigger unverändert. Die Fälle mit Retoure vor der Rechnung, die v2.1.0 aus E11 entfernt hatte, kommen als Negativfälle im Happy Path zurück (12, Ground Truth `none`). Dazu Storno bei offener Nachbestellung (12), E8 nach Teillieferung (6), E3 mit verspätetem Wareneingang, Teillieferung ohne Versand in E3 (11) und E12 (5), neue Varianten auch in E-Typen. Wirkung: Alle Präzisierungen aus v2.1.0 und die Annahme zur Teillieferung entscheiden jetzt über 6 bis 16 Fälle (RR Abschnitt 5). Events 16'393, Ketten 25 (E11+E6 14, E9+E6 7, E8+E6 4). Alle 2000 Fälle sind neu gezogen, Fall-IDs aus v2.1.0 sind nicht mehr vergleichbar.
+
 **Anlass (Vermutung).** Selbstprüfung des ersten Entwurfs eine Stunde später, nicht durch Jan. Die Commits stammen von Gruppenkonten, nicht von Jans Konto (`git log --format='%an'`). Frage Q5.
 
 ---
@@ -139,10 +141,10 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 | Anteil Ermessen | v1: E6 + E7 = 140 von 300 Ausnahmen (46,7 %). v2: E6 + E7 = 110 von 370 (29,7 %), mit E8 130 (35,1 %). Mehr deterministische Typen, bei denen die Baseline per Konstruktion richtig liegt | Fakt (gerechnet) | `spec` und `spec2` `distribution` |
 | Mehrwert des Agenten | messbar weiter nur bei E6 (und E7 nach Labeling). E8 hat eine feste Aktion. E9 bis E12 sind deterministisch | Fakt aus der Spec; Bewertung RR R13 | `spec2` `exceptions` |
 | Quote | Precision und Fehlalarmquote hängen von der Quote ab, Recall und Aktionskorrektheit je Typ kaum. Sensitivität ist geplant | Dokumentiert | PM Abschnitt 5; OP E1 bis E5 |
-| Ketten | 22 Fälle mit zwei Triggern (Ursache und E6). Die Auswertung muss festlegen, ob ein Agent, der E6 statt der Ursache nennt, falsch liegt | Vermutung (Regel fehlt noch) | `spec2` `intended_chains`; OP C4 |
+| Ketten | 25 Fälle (v2.1.0: 22) mit zwei Triggern (Ursache und E6). Die Auswertung muss festlegen, ob ein Agent, der E6 statt der Ursache nennt, falsch liegt | Vermutung (Regel fehlt noch) | `spec2` `intended_chains`; OP C4 |
 | Zirkularität | stärker als in v1: Die Validierung nutzt die Erkennung selbst, Mutanten fehlten. Mit diesem Review gibt es ein zweites Orakel als Test, aber vom selben Autor | Fakt | RR R1 |
-| Leakage | Spur und Variantenmix verraten bei E11, E12 und dem Happy Path den Typ. Für die deterministische Erkennung ohne Wirkung, für eine Auswertung des Agenten ohne vorgegebenen Typ (Variante b) relevant | Fakt | RR R3, R4 |
-| Aussagekraft | v2 erhöht die Prozessvielfalt, aber die Daten prüfen die Regeln aus v2.1.0 nicht, und 29 von 33 möglichen Triggerpaaren kommen nicht vor | Fakt | RR R2, R10 |
+| Leakage | In v2.1.0 verrieten Spur und Variantenmix bei E11, E12 und dem Happy Path den Typ. Seit v2.2.0 hat jeder Ausnahmetyp mindestens 4 Spuren (häufigste höchstens 60 %), jede Variante kommt auch in Ausnahmefällen vor. Für die deterministische Erkennung ohne Wirkung, für eine Auswertung des Agenten ohne vorgegebenen Typ (Variante b) relevant | Fakt | RR R3, R4; Validierung Nr. 33, 34 |
+| Aussagekraft | v2 erhöht die Prozessvielfalt. Seit v2.2.0 prüfen die Daten die Regeln aus v2.1.0 (RR Abschnitt 5). Weiter kommen 29 von 33 möglichen Triggerpaaren nicht vor | Fakt | RR R2, R10 |
 
 ---
 
@@ -161,7 +163,7 @@ Abkürzungen der Quellen: `spec` = `spec/spec.yaml` v0.5.0, `spec2` = `spec/spec
 | W7 | Teillieferung zählt bei E8 als Versand, bei E3, E5, E12 nicht | entschieden und umgesetzt 29.11.2026 (J2): Annahme in `spec2` v2.1.1 `detection.partial_delivery` | `spec2`; RR R5, J2 |
 | W8 | E7 vor allen Typen | entschieden und umgesetzt 29.11.2026 (J2, `detection.precedence`) | RR R8, J2 |
 | W9 | E12 ohne Durchlaufzeit nach Wareneingang, E9 auch auf abgeschlossenen Fällen | entschieden 29.11.2026 (J3): Limitation | RR R6, R14, J3 |
-| W10 | Neue Varianten nur im Happy Path und in einzelnen Typen | entschieden 29.11.2026 (J1): Daten v2.2.0 neu erzeugen, Umsetzung offen | RR R2, R3, R4, R15, J1 |
+| W10 | Neue Varianten nur im Happy Path und in einzelnen Typen | entschieden 29.11.2026 und umgesetzt 30.11.2026 (J1): Daten v2.2.0 | RR R2, R3, R4, R15, J1 |
 | W11 | Generator-Parameter ausserhalb der Spec (GEN2) | Annahme | `src/generate_log_v2.py:41-70` |
 | W12 | E8 in der Auswertung als deterministisch | entschieden 29.11.2026 (J4) | RR R13, J4 |
 | W13 | E9 an `Rechnung stellen` binden | entschieden und umgesetzt 29.11.2026 (J2, E9-Trigger v2.1.1) | RR R9, J2 |
@@ -215,10 +217,10 @@ Die neuen Punkte aus diesem Review stehen in `docs/offene_punkte.md` (Abschnitte
 
 1. **Designentscheid Quote.** 30 % gegen 18,5 % als bewusste Annahme ohne Studie, mit Plan zur Sensitivität. Tabelle: PM Abschnitt 3 (Vergleich), PM Abschnitt 5 (Quotenläufe).
 2. **Referenzabgleich.** Kern deckt sich mit dem UiPath-Modell, Nachbestellung liegt ausserhalb von «Sales from Stock», Anbieterdokumentation statt wissenschaftlicher Quelle. Tabelle: PM Abschnitt 4 «Abgleich».
-3. **Kausale Ketten und Priorität.** Ursache vor Symptom als Gestaltungsprinzip, 22 Kettenfälle, 29 mögliche, aber nicht erzeugte Paare. Quelle: `spec2` `multi_trigger_rationale`; RR R10.
+3. **Kausale Ketten und Priorität.** Ursache vor Symptom als Gestaltungsprinzip, 25 Kettenfälle (v2.2.0), 29 mögliche, aber nicht erzeugte Paare. Quelle: `spec2` `multi_trigger_rationale`; RR R10.
 4. **Zirkularität.** Gleicher Autor für Spec, Generator, Erkennung und Tests; in v2 zusätzlich Validierung über die Erkennung. Gegenmassnahme: Spec-Orakel und Mutanten, Grenze bleibt. Tabelle: RR Abschnitt 5 (Mutanten auf Daten und Tests).
-5. **Leakage-Vorsorge.** v1-Regel (Varianten und Rauschen auch in E-Typen) greift in v2 nur teilweise. Zahlen: RR R3, R4; Generation Report v2 «Letzte Aktivität zum Stichtag je Typ».
-6. **Iteratives Vorgehen.** v2.0.0 zu v2.1.0 als Beispiel für Präzisierung von Regeln nach Selbstprüfung, mit dem Befund, dass die Präzisierung die Daten nicht prüft. Tabelle: Abschnitt 5 dieses Dokuments.
+5. **Leakage-Vorsorge.** v1-Regel (Varianten und Rauschen auch in E-Typen) griff in v2.1.0 nur teilweise, v2.2.0 behebt das (Validierung Nr. 33, 34). Zahlen: RR R3, R4; Generation Report v2 «Letzte Aktivität zum Stichtag je Typ».
+6. **Iteratives Vorgehen.** v2.0.0 zu v2.1.0 als Beispiel für Präzisierung von Regeln nach Selbstprüfung, mit dem Befund, dass die Präzisierung die Daten nicht prüft. Review, Klarstellung (v2.1.1) und neue Daten (v2.2.0) schliessen die Lücke, messbar an den Datenmutanten. Tabelle: Abschnitt 5 dieses Dokuments, RR Abschnitt 5.
 7. **Verschiebung von Ermessen zu Regeln.** Anteil Ermessen sinkt von 46,7 % auf 29,7 %. Bedeutung für die Hauptfrage (Mehrwert gegenüber festen Regeln). Abschnitt 6 dieses Dokuments.
 8. **Abbildungen.** Mermaid-Diagramme v1 und v2 (PM Abschnitte 1 und 2, Rendering offen: OP F2), Tabelle «Ausnahmen v2» (PM Abschnitt 2), Testmatrix (RR Abschnitt 6).
 

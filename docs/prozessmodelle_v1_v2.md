@@ -1,6 +1,6 @@
 # Prozessmodelle O2C: v1 und v2
 
-Quelle: `spec/spec.yaml` (v0.5.0, v1) und `spec/spec_v2.yaml` (v2.1.1, Entwurf). Reihenfolge der Varianten nach `src/generate_log.py` und `src/generate_log_v2.py`. Die Diagramme sind Mermaid und werden auf GitHub und in den meisten Markdown-Editoren gerendert.
+Quelle: `spec/spec.yaml` (v0.5.0, v1) und `spec/spec_v2.yaml` (v2.2.0, Entwurf). Reihenfolge der Varianten nach `src/generate_log.py` und `src/generate_log_v2.py`. Die Diagramme sind Mermaid und werden auf GitHub und in den meisten Markdown-Editoren gerendert.
 
 **Legende**
 
@@ -110,11 +110,13 @@ flowchart LR
     A5 -. optional .-> TEIL -.-> A6
     A7 -. "falscher Betrag" .-> RKORR -.-> A8
     A7 -. "Mangel" .-> REKL -.-> RET -.-> GUTS -.-> A8
+    A6 -. "Mangel vor Rechnung" .-> REKL
     A7 -. "nach Fälligkeit" .-> ERIN -.-> A8
     ERIN -. "weiter überfällig" .-> MAHN -.-> A8
 
     A4 -. "vor Versand" .-> STORNO
     A6 -. "nach Versand" .-> STORNO
+    TEIL -. "nach Teillieferung" .-> STORNO
     A7 -. "nach Rechnung" .-> STORNO
     STORNO -. "höchstens" .-> A10
 ```
@@ -124,9 +126,9 @@ Fett umrandet: neue Happy-Path-Schritte gegenüber v1 (Verfügbarkeitsprüfung, 
 Hinweise zum Ablauf:
 
 - **Auftrag ändern** kommt vor der Kreditprüfung (früh) oder nach der Bestätigung (spät) vor, jeweils ein- bis zweimal.
-- **Ware nachbestellen** folgt direkt auf die Verfügbarkeitsprüfung. **Wareneingang Lager** liegt am `restock_date`, vor dem Kommissionieren.
-- **Reklamation, Retoure, Gutschrift** folgen auf die Rechnung. Ohne Gutschrift bleibt die Retoure offen (Basis von E11).
-- **Auftrag stornieren** ist ein Endpfad. Danach folgt höchstens noch `Fall abschliessen`. Bei Storno vor Versand folgt der Abschluss in 36 von 69 Fällen, nach Versand oder Rechnung (E8) endet der Fall im Log immer ohne Abschluss (20 von 20).
+- **Ware nachbestellen** folgt direkt auf die Verfügbarkeitsprüfung. **Wareneingang Lager** liegt am `restock_date`, vor dem Kommissionieren. Bei E12 kann der vorhandene Bestand vorher als Teillieferung hinausgehen, der Rest ist noch nachbestellt.
+- **Reklamation, Retoure, Gutschrift** folgen auf die Rechnung. Ohne Gutschrift bleibt die Retoure offen (Basis von E11). Seit Daten v2.2.0 gibt es auch Reklamation und Retoure nach dem Versand vor der Rechnung (12 Negativfälle, kein E11, die Rechnung ist noch anzupassen).
+- **Auftrag stornieren** ist ein Endpfad. Danach folgt höchstens noch `Fall abschliessen`. Bei Storno vor Versand folgt der Abschluss in 35 von 64 Fällen, nach Versand, Teillieferung oder Rechnung (E8) endet der Fall im Log immer ohne Abschluss (20 von 20). Daten v2.2.0.
 - **E5-Verlauf:** `Rechnung stellen` vor `Versenden` ist keine Variante, sondern die Ausnahme E5 (Reihenfolge vertauscht).
 
 ### Rollen und Aktivitäten v2 (21 Aktivitäten)
@@ -174,7 +176,7 @@ Neue Fallattribute: `restock_date`, `invoice_amount`, `credit_note_amount`, `pai
 | Im Pilot / in der Auswertung | E2, E3, E6 | Vorschlag: E2, E3, E6, E8 bis E12 |
 | Fallattribute | 9 | 13 |
 | Fälle | 1000 | 2000 |
-| Events | 5905 | 16'110 |
+| Events | 5905 | 16'393 (Daten v2.2.0) |
 | Ausnahmequote | 30 % (300 Fälle) | 18,5 % (370 Fälle) |
 
 ---

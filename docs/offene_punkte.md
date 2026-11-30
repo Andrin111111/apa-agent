@@ -1,6 +1,6 @@
 # Offene Punkte
 
-Stand: 29.11.2026 (nach Review v2, Freigabe und Umsetzung J2, J5), Branch `prozess-v2`. Die Liste wird bei jedem Schritt nachgeführt. Erledigte Punkte bleiben mit Datum stehen.
+Stand: 30.11.2026 (nach Review v2, Freigabe und Umsetzung J1, J2, J5), Branch `prozess-v2`. Die Liste wird bei jedem Schritt nachgeführt. Erledigte Punkte bleiben mit Datum stehen.
 
 Priorität: **P1** blockiert die Schlussabgabe, **P2** wichtig für die Qualität, **P3** nice-to-have.
 
@@ -8,7 +8,7 @@ Priorität: **P1** blockiert die Schlussabgabe, **P2** wichtig für die Qualitä
 
 | # | Punkt | Prio | Status |
 |---|---|---|---|
-| A1 | Freigabe von `spec_v2.yaml` (v2.1.1) durch Jan. Die Spec ist Entwurf. | P1 | offen |
+| A1 | Freigabe von `spec_v2.yaml` (v2.2.0) durch Jan. Die Spec ist Entwurf. | P1 | offen |
 | A2 | Aktionsmengen E8 bis E12 sind Vorschläge und brauchen eine Freigabe | P1 | offen |
 | A3 | Auswertungsumfang v2: Vorschlag E2, E3, E6, E8 bis E12. E5 und E7 bleiben Konzept | P1 | offen |
 | A4 | E5 und E7: Entscheid, ob sie in v2 evaluiert werden (v1: nein, E7 ohne Ground Truth) | P2 | offen |
@@ -79,9 +79,9 @@ Details, Belege und Empfehlungen: `out/v2/review_report.md` (Nr. R1 bis R20, Ent
 | # | Punkt | Prio | Status |
 |---|---|---|---|
 | G1 | R1: Validierung v2 prüft die Trigger mit `detect_v2` selbst (zirkulär). Zweites Orakel als Test ergänzt, gleicher Autor bleibt Limitation | P2 | teilweise erledigt 29.11.2026, Limitation |
-| G2 | R2: Regeln aus v2.1.0 (E8 Teillieferung, E11 Rechnung, E12 Wareneingang und Storno) wirken in den Daten nicht (0 Fälle). Negativ- und Grenzfälle ergänzen | P2 | entschieden 29.11.2026 (J1), Umsetzung offen |
-| G3 | R3: Alle 30 E11-Fälle haben dieselbe Spur, E12 nur 2 Spuren (Leakage) | P2 | entschieden 29.11.2026 (J1), Umsetzung offen |
-| G4 | R4: Neue Varianten fast nur im Happy Path (z. B. `Rechnung korrigieren` 25/25, `Wareneingang Lager` 59/59), E3 nie mit Nachbestellung | P2 | entschieden 29.11.2026 (J1), Umsetzung offen |
+| G2 | R2: Regeln aus v2.1.0 (E8 Teillieferung, E11 Rechnung, E12 Wareneingang und Storno) wirken in den Daten nicht (0 Fälle). Negativ- und Grenzfälle ergänzen | P2 | erledigt 30.11.2026 (J1, Daten v2.2.0) |
+| G3 | R3: Alle 30 E11-Fälle haben dieselbe Spur, E12 nur 2 Spuren (Leakage) | P2 | erledigt 30.11.2026 (J1, Daten v2.2.0) |
+| G4 | R4: Neue Varianten fast nur im Happy Path (z. B. `Rechnung korrigieren` 25/25, `Wareneingang Lager` 59/59), E3 nie mit Nachbestellung | P2 | erledigt 30.11.2026 (J1, Daten v2.2.0) |
 | G5 | R5: Teillieferung zählt bei E8 als Versand, bei E3, E5, E12 nicht. Als Annahme festhalten | P2 | erledigt 29.11.2026 (J2, spec_v2 v2.1.1) |
 | G6 | R6: E12 ohne Durchlaufzeit nach Wareneingang | P3 | entschieden 29.11.2026 (J3): als Limitation dokumentieren |
 | G7 | R7: UiPath-Abgleich präzisiert («Down payment request», «Sales from Stock» schliesst Nachbestellung aus) | P1 | erledigt 29.11.2026 |
@@ -93,7 +93,7 @@ Details, Belege und Empfehlungen: `out/v2/review_report.md` (Nr. R1 bis R20, Ent
 | G13 | R13: E8 als `judgement` geführt, aber feste Aktion ohne Kontext | P3 | entschieden 29.11.2026 (J4): in der Auswertung deterministisch (mit C4) |
 | G14 | R14: E9 feuert auf abgeschlossenen Fällen (12 von 40). E5 am selben Tag in v2: 10 von 20 (vgl. D1) | P3 | entschieden 29.11.2026 (J3): als Limitation dokumentieren |
 | G15 | R19: Commits `4f803ea` und `7e41d45` enthalten `Co-Authored-By`. Historie nicht umschreiben | P3 | entschieden 29.11.2026 (J6), keine Umsetzung nötig |
-| G16 | R15, R16: Grenzfall E12 mit Restock am Wochenende (7 von 11), Zahlungsziel der Grenzfälle E11 nachträglich gesetzt | P3 | entschieden 29.11.2026 (J1), Umsetzung offen |
+| G16 | R15, R16: Grenzfall E12 mit Restock am Wochenende (7 von 11), Zahlungsziel der Grenzfälle E11 nachträglich gesetzt | P3 | R15 erledigt 30.11.2026 (J1, Werktag), R16 Limitation |
 | G17 | R17, R18, R20: Doku-Formulierungen, README, unbenutzter Import | P3 | erledigt 29.11.2026 |
 
 ## H. Offene Fragen zum Wandel v1 zu v2
