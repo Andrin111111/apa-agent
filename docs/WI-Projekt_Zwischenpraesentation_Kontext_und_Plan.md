@@ -4,7 +4,7 @@
 |---|---|
 | Version | 0.7.2 |
 | Stand | 30.11.2026 |
-| Phase | Schlussabgabe, Prozess v2 (Branch `prozess-v2`). Zwischenpräsentation vorbereitet (Schritte 1 bis 7 erledigt). Nächster Schritt: Prompt mit Plan für C4 bis C1 (Abschnitt 12, «So geht es weiter, Stand 30.11.2026») |
+| Phase | Schlussabgabe, Prozess v2 (Branch `prozess-v2`). Zwischenpräsentation gehalten und abgeschlossen (Schritte 1 bis 7, K1 bis K7). Nächster Schritt: Prompt mit Plan für C4 bis C1 (Abschnitt 12, «So geht es weiter, Stand 30.11.2026») |
 | Ziel | Schlussabgabe Januar 2027 (genaues Datum offen). Vorbereitung der Zwischenpräsentation bis 01.11.2026 erreicht |
 | Betreuung | Michael Winter (Thema 75); Modulverantwortung Dr. Stefan Koruna (koru@zhaw.ch) |
 | Ersetzt | `WI-Projekt_Projektkontext.md` v0.1 (inhaltlich vollständig übernommen und konsolidiert) |
@@ -17,7 +17,7 @@
 
 **Zweck:** Dieses Dokument ist die zentrale Arbeitsgrundlage, um die Zwischenpräsentation zu erstellen: Konzept, Entscheide, Plan, Artefakte und Status. Wer damit weiterarbeitet (anderer Chat im Projekt oder Claude Code), soll den aktuellen Stand ohne Rückfragen kennen.
 
-**Lesereihenfolge:** Für die Schlussabgabe zuerst `README.md` (Abschnitt «Aktueller Stand und nächste Schritte») und `docs/offene_punkte.md`, dann Abschnitt 12 (Plan, Status, nächster Schritt) und 14 (Entscheidungen), dann 5 bis 10 für Inhalte. Prozess v2: `spec/spec_v2.yaml`, `docs/wandel_v1_v2.md`, `docs/prozessmodelle_v1_v2.md`, `out/v2/review_report.md`. Ergebnisse: `out/step3_report.md` (Erkennung, Baseline), `out/step4_report.md` (Agent-Kern), `out/step5_report.md` (Pilotläufe, K5), `out/step6_report.md` (Demo, K6). Demo-Ablauf: `docs/demo_drehbuch.md`. Bedienung des Repos: `README.md`.
+**Lesereihenfolge:** Die Zwischenpräsentation ist gehalten. Für die Schlussabgabe zuerst `README.md` (Abschnitt «Aktueller Stand und nächste Schritte») und `docs/offene_punkte.md`, dann Abschnitt 12 (Plan, Status, nächster Schritt) und 14 (Entscheidungen), dann 5 bis 10 für Inhalte. Prozess v2: `spec/spec_v2.yaml`, `docs/wandel_v1_v2.md`, `docs/prozessmodelle_v1_v2.md`, `out/v2/review_report.md`. Ergebnisse: `out/step3_report.md` (Erkennung, Baseline), `out/step4_report.md` (Agent-Kern), `out/step5_report.md` (Pilotläufe, K5), `out/step6_report.md` (Demo, K6). Demo-Ablauf: `docs/demo_drehbuch.md`. Bedienung des Repos: `README.md`.
 
 **Arbeitsmodus:**
 - Claude arbeitet als ausführender Agent und liefert Artefakte. Jan kontrolliert an definierten Kontrollpunkten (K1 bis K7). Ohne Freigabe geht Claude nicht über einen Kontrollpunkt hinaus.
@@ -73,7 +73,7 @@ Labels der Demo (nur in `out/demo/audit_log_demo.jsonl`): `demo_ref` (Quelle des
 | Schlussabgabe | Januar 2027, 80 % der Note. Genaues Datum zu klären. |
 | Leistungsnachweis | Art (Artefakt, Bericht, Präsentation) schriftlich durch Dozierende. Liegt nicht vor. |
 | Methodik | Wird von Dozierenden vorgegeben. Noch unbekannt. |
-| Gruppe | 3 Personen: Jan plus zwei weitere (Namen offen). Peer Review am Schluss. |
+| Gruppe | 3 Personen: Jan Tkac, Minh Sang Vu, Andrin Rüedi (laut `docs/sprechtext_zwischenpraesentation.md`). Peer Review am Schluss. |
 | Aufwand | 6 ECTS pro Person. Modul ohne festen Stundenplan. |
 | LLM | Kein API-Key erhalten. Es wird ein lokal betriebenes Modell verwendet. |
 | Hardware | MacBook Pro M4 Pro, 24 GB RAM (Apple Silicon). Modellwahl in Schritt 4. |
@@ -320,7 +320,7 @@ E6-Fehler der Baseline nur bei indirekten Texten (21 von 32 falsch, direkt 0 von
 
 ## 11. Zwischenpräsentation
 
-**Termin:** offen, beim Dozenten bestätigen. **Dauer:** 20 Minuten (Vorgabe). Die Folienzeiten unten ergeben 15 Minuten und bleiben vorerst so (Entscheid Jan 01.11.2026). Ob die Zeit aufgeht, zeigt der Probevortrag (K7), danach Zeiten anpassen.
+**Termin:** Präsentation gehalten (Stand 01.12.2026). **Dauer:** 20 Minuten (Vorgabe). Die Folienzeiten unten ergeben 15 Minuten und bleiben vorerst so (Entscheid Jan 01.11.2026). Ob die Zeit aufgeht, zeigt der Probevortrag (K7), danach Zeiten anpassen.
 
 | Folie | Inhalt | Zeit | Quelle |
 |---|---|---|---|
@@ -356,7 +356,7 @@ Summe Folienzeiten: 15 min, Rest 5 min (Puffer, Übergänge, Q&A je nach Vorgabe
 | 4 | Agent-Kern | AP4, AP5 | Claude | `case_object.py`, `agent_prompt.md`, `llm_client.py`, `guardrails.py`, `approval.py`, `run_agent.py`, `audit_log.jsonl`, Modellvorschlag | K4: Prompt, Guardrails und Modellwahl entscheiden, 3 Audit-Einträge prüfen | erledigt (Entscheide Jan 01.11.2026, Rauchtest 6/6 bestanden mit Prompt v1.2) |
 | 5 | Pilotlauf (20 Fälle, k = 3) und E6-Zusatzlauf (80 Fälle, k = 1) | AP6 | Claude (Läufe und Auswertung in Claude Code) | `step5_eval.py`, `step5_report.md`, `k5_*` | K5: Begründungsraster stichprobenartig bewerten | erledigt (Läufe 182/182, K5 an Claude delegiert, Entscheide D-K5-1 bis D-K5-5) |
 | 6 | Demo (E2, E3, E6) | AP8 | Claude | `demo.py`, `demo_drehbuch.md`, `out/demo/`, `step6_report.md`, Aufzeichnung (Jan) | K6: Probelauf bei Jan | erledigt (K6: Probelauf live und Replay bei Jan bestanden). Bildschirmaufzeichnung offen (Jan, wenn die Demo final ist) |
-| 7 | Folien | AP8 | Claude | `.pptx`, Sprechnotizen, Q&A | K7: inhaltlich und Probevortrag | erledigt (Folien und Sprechtext, Commits `cfbdadb`, `602771d`) |
+| 7 | Folien | AP8 | Claude | `.pptx`, Sprechnotizen, Q&A | K7: inhaltlich und Probevortrag | erledigt (Folien und Sprechtext, Commits `cfbdadb`, `602771d`), Präsentation gehalten |
 | 8 | Dieses Dokument nachführen (AP-Status, Logs) | - | Claude | aktualisierte Datei | kurz gegenlesen | laufend (v0.7 nach K6) |
 
 **Reihenfolge:** 1 → 2 → 3 → 4 → 5 → 6. Folien-Gerüst und Grafiken nach K1 parallel, Finalisierung nach dem Pilot.
@@ -387,7 +387,7 @@ Arbeit auf dem Branch `prozess-v2`. Offene Punkte mit Priorität: `docs/offene_p
 | 2 | Claude, Freigabe Jan | Prompt mit Plan für C4 bis C1. Entscheide für Jan darin: bestehende Skripte erweitern oder als `*_v2` anlegen; Bewertung von Fällen mit Ursache und E6 |
 | 3 | Claude, Kontrolle Jan | C4 Metriken, C3 Agent-Prompt und Schema, C2 Baseline, C1 Pilot |
 | 4 | Gruppe | Quellen B2 und B5 vor dem Schreiben prüfen |
-| 5 | Gruppe | Namen und Rollen (Abschnitt 15) und Abgabedatum klären |
+| 5 | Gruppe | Aufgaben für die Schlussabgabe verteilen und Abgabedatum klären (Abschnitt 15) |
 | später | Claude, Gruppe | Nach C1 bis C4: Sensitivität der Quote (E1 bis E5 in `docs/offene_punkte.md`), Iteration 2 (D4, D5), Diagramme rendern (F2) |
 
 ### So geht es weiter (Stand 01.11.2026, nach K6, historisch)
@@ -410,8 +410,8 @@ Arbeit auf dem Branch `prozess-v2`. Offene Punkte mit Priorität: `docs/offene_p
 | AP4 | Agent: Prompt, Tool-Schema, Fallobjekt-Format | Claude | erledigt (K4) |
 | AP5 | Guardrails, Approval-Schritt, Audit-Log | Claude | erledigt (K4) |
 | AP6 | Baseline und Kennzahlen, Pilotauswertung | Claude | erledigt (K5) |
-| AP7 | Apromore-Visualisierung für Folien | Gruppenmitglieder 2 und 3 | in Arbeit (Export und Anleitung vorbereitet, Import durch Gruppe offen) |
-| AP8 | Demo und Folien Zwischenpräsentation | Claude erstellt, Gruppe übt | in Arbeit (Demo erledigt, K6; Folien offen) |
+| AP7 | Apromore-Visualisierung für Folien | Gruppenmitglieder 2 und 3 | abgeschlossen mit der Zwischenpräsentation. Für v2 optional (`src/export_apromore.py` liest standardmässig v1, mit `--data data/v2` für v2 ungetestet) |
+| AP8 | Demo und Folien Zwischenpräsentation | Claude erstellt, Gruppe übt | erledigt (Demo K6, Folien K7, Präsentation gehalten) |
 
 Status-Werte: offen / in Arbeit / erledigt / zurückgestellt. Referenz-BPMN: wird als Prozessgrafik umgesetzt (PM4Py oder Diagramm).
 
@@ -498,7 +498,8 @@ Status-Werte: offen / in Arbeit / erledigt / zurückgestellt. Referenz-BPMN: wir
 - [ ] Iteration 2: Agent auf fremden Texten testen (Hold-out). Achtung: Revision nach `prompts/extern/` ändert die Vorlagen, danach alle Auswertungen neu rechnen. Ein separater Hold-out-Satz wäre weniger invasiv
 - [ ] Schlussabgabe: K5 mit mindestens einem menschlichen Rater, Treue als eigenes Kriterium
 - [ ] Genaues Datum Schlussabgabe Januar 2027
-- [ ] Namen der anderen zwei Gruppenmitglieder und Verteilung der Aufgaben ab K7
+- [x] Namen der Gruppenmitglieder: Jan Tkac, Minh Sang Vu, Andrin Rüedi (Sprechtext Zwischenpräsentation)
+- [ ] Verteilung der Aufgaben für die Schlussabgabe (C1 bis C4, Quellen B2 und B5, Schreiben)
 - [ ] Datenschutz: bei synthetischen Daten voraussichtlich unkritisch, bei Dozent bestätigen
 - [x] Prozess v2 (Entwurf 22.11.2026, `spec/spec_v2.yaml`, `data/v2/`): Freigabe durch Jan. Danach Baseline, Agent-Prompt, Guardrail-Schema (neue Typen E8 bis E12, Rolle Vertrieb als Eskalationsziel) und Pilot v2. Zu entscheiden: Aktionsmengen E8 bis E12 (Entwurf in der Spec), Ausnahmequote 18,5 % Erledigt 30.11.2026: `spec_v2.yaml` v2.3.0 freigegeben, Aktionsmengen freigegeben (E11 mit A5 an Buchhaltung).
 

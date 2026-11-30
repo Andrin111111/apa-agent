@@ -1,6 +1,6 @@
 # Offene Punkte
 
-Stand: 30.11.2026 (Review v2 umgesetzt, Spec v2.3.0 freigegeben, Fragen Q1 bis Q5 beantwortet), Branch `prozess-v2`. Die Liste wird bei jedem Schritt nachgeführt. Erledigte Punkte bleiben mit Datum stehen.
+Stand: 01.12.2026 (Zwischenpräsentation gehalten, Review v2 umgesetzt, Spec v2.3.0 freigegeben, Fragen Q1 bis Q5 beantwortet), Branch `prozess-v2`. Nächster Schritt: Prompt mit Plan für C4 bis C1 (siehe `README.md`, «Aktueller Stand und nächste Schritte»). Die Liste wird bei jedem Schritt nachgeführt. Erledigte Punkte bleiben mit Datum stehen.
 
 Priorität: **P1** blockiert die Schlussabgabe, **P2** wichtig für die Qualität, **P3** nice-to-have.
 
@@ -106,4 +106,4 @@ Aus `docs/wandel_v1_v2.md`, Abschnitt 9. Ohne Antwort bleibt die Motivation in d
 | H2 | Q2: Begründung für 2000 Fälle und genau 18,5 % | P2 | beantwortet 30.11.2026: Empfehlung übernommen (Summe der Einzelanteile, mindestens 20 Fälle je Typ) |
 | H3 | Q3: Warum E10 bis E12 und nicht E1 oder E4 aus dem Backlog | P2 | beantwortet 30.11.2026: Empfehlung übernommen (Prozessphasen, E1 widerspricht J5, E4 nur Zählregel) |
 | H4 | Q4: v1 als Iteration 1, v2 als Iteration 2 in der Arbeit | P2 | beantwortet 30.11.2026: ja |
-| H5 | Q5: Wer hat v2 erstellt und geprüft, Anlass für v2.1.0 | P3 | beantwortet 30.11.2026: Rollen nennen; Konten aus `git log` dokumentiert, Namen offen (KD Abschnitt 15) |
+| H5 | Q5: Wer hat v2 erstellt und geprüft, Anlass für v2.1.0 | P3 | beantwortet 30.11.2026: Rollen nennen; Konten aus `git log` dokumentiert. Namen seit 01.12.2026 bekannt (Jan Tkac, Minh Sang Vu, Andrin Rüedi), Zuordnung der Konten zu Personen und Aufgaben offen |

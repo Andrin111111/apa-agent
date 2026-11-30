@@ -2,7 +2,7 @@
 
 ## Aktueller Stand und nächste Schritte (30.11.2026)
 
-- **Phase:** Schlussabgabe (Januar 2027, genaues Datum offen). Die Zwischenpräsentation (Prozess v1, Schritte 1 bis 7) ist vorbereitet, ihre Artefakte bleiben unverändert.
+- **Phase:** Schlussabgabe (Januar 2027, genaues Datum offen). Die Zwischenpräsentation (Prozess v1, Schritte 1 bis 7) ist gehalten und abgeschlossen, ihre Artefakte bleiben unverändert.
 - **Arbeit an Prozess v2 nur auf dem Branch `prozess-v2`** (`git checkout prozess-v2`). Er ist noch nicht nach `main` gemergt, auf `main` fehlen v2 und die Liste der offenen Punkte.
 - **Stand v2:** `spec/spec_v2.yaml` v2.3.0 ist von Jan freigegeben, Daten v2 erzeugt und validiert (36 von 36), Review umgesetzt. Ausgewertet werden E2, E3, E6, E8 bis E12.
 - **Offene Punkte mit Priorität und Status:** `docs/offene_punkte.md`. Dort zuerst lesen.
@@ -15,11 +15,11 @@
 | 2 | Claude, Freigabe Jan | Prompt mit Plan für C4 bis C1 schreiben (wie `docs/prompt_schritt3_erkennung_baseline.md`). Darin zwei Entscheide für Jan: bestehende Skripte (`baseline.py`, `metrics.py`, `run_agent.py`) erweitern oder als `*_v2` anlegen; Bewertung von Fällen mit Ursache und E6 (z. B. E11 und E6) |
 | 3 | Claude, Kontrolle Jan | C4 Metriken, C3 Agent-Prompt und Schema, C2 Baseline, C1 Pilot (`docs/offene_punkte.md`, Abschnitt C) |
 | 4 | Gruppe | Quellen B2 (APQC) und B5 (Seitenzahlen Kääriä und Shamsuzzoha) vor dem Schreiben prüfen |
-| 5 | Gruppe | Namen und Rollen der Gruppenmitglieder (Kontextdokument Abschnitt 15) und Abgabedatum klären |
+| 5 | Gruppe | Aufgaben für die Schlussabgabe verteilen und Abgabedatum klären (Kontextdokument Abschnitt 15) |
 
 ## Zwischenpräsentation (Prozess v1)
 
-Schritte 1 bis 7 erledigt (K1 bis K6, Folien und Sprechtext erstellt).
+Abgeschlossen: Schritte 1 bis 7 erledigt (K1 bis K7), Präsentation gehalten. Gruppe: Jan Tkac, Minh Sang Vu, Andrin Rüedi. Betreuung: Michael Winter.
 Berichte: `out/step3_report.md`, `out/step4_report.md`, `out/step5_report.md`, `out/step6_report.md`. Lokale Läufe: `docs/ANLEITUNG_lokal.md`. Demo: `docs/demo_drehbuch.md`.
 Kontext, Entscheide und Plan: `docs/WI-Projekt_Zwischenpraesentation_Kontext_und_Plan.md` (v0.7). Parameter: `spec/spec.yaml` (v0.5.0).
 
