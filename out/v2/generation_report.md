@@ -1,6 +1,6 @@
 # Generation Report v2 (erweiterter Prozess, Entwurf)
 
-Spec: `spec_v2.yaml` v2.2.0, Seed 42. Faelle: 2000, Events: 16393, Aktivitaeten: 21.
+Spec: `spec_v2.yaml` v2.3.0, Seed 42. Faelle: 2000, Events: 16393, Aktivitaeten: 21.
 
 **Ergebnis: 36 von 36 Pruefungen bestanden.**
 
@@ -36,7 +36,7 @@ Triggerlogik aus `src/detect_v2.py` (unabhaengig vom Generator).
 | 24 | Erkannter Typ nach Prioritaet = exception_type | OK | 0 Abweichungen |
 | 25 | Kausale Ketten vorhanden (E8, E9, E11 jeweils mit E6) | OK | E11+E6: 14; E8+E6: 4; E9+E6: 7 |
 | 26 | allowed_action_sets entsprechen spec_v2 | OK | 0 Abweichungen |
-| 27 | expected_target_role entspricht spec_v2 | OK | 0 Abweichungen; (leer): 1840; Buchhaltung: 60; Credit Management: 60; Kundendienst: 20; Vertrieb: 20 |
+| 27 | expected_target_role entspricht spec_v2 | OK | 0 Abweichungen; (leer): 1810; Buchhaltung: 90; Credit Management: 60; Kundendienst: 20; Vertrieb: 20 |
 | 28 | Freitext-Kategorie = Vorlagen-Kategorie (Regex-Abgleich) | OK | 0 Abweichungen |
 | 29 | E6: 20 Faelle je Kategorie | OK | complaint: 20; irrelevant: 20; payment_announced: 20; payment_difficulty: 20 |
 | 30 | Happy Path: alle 8 Varianten vorhanden | OK | aendern: 183; teillieferung: 65; nachbestellung: 65; storno: 52; erinnerung: 47; mahnung2: 33; reklamation: 29; rechnungskorrektur: 23 |
@@ -45,7 +45,7 @@ Triggerlogik aus `src/detect_v2.py` (unabhaengig vom Generator).
 | 33 | Jede Variante auch in Ausnahmefaellen | OK | Auftrag aendern: 44; Teillieferung: 35; Zahlungserinnerung: 44; Mahnung Stufe 2: 15; Ware nachbestellen: 84; Wareneingang Lager: 54; Reklamation erfassen: 37; Retoure erfassen: 37; Gutschrift erstellen: 7; Rechnung korrigieren: 17; Auftrag stornieren: 20 |
 | 34 | Spuren je Ausnahmetyp: mindestens 3, haeufigste hoechstens 70 % | OK | E2: 4 (60%); E3: 15 (22%); E5: 6 (35%); E6: 15 (36%); E7: 4 (57%); E8: 8 (30%); E9: 12 (48%); E10: 11 (32%); E11: 9 (40%); E12: 7 (53%) |
 | 35 | Info: Happy Path abgeschlossen | OK | 990 von 1630 (60.7%) |
-| 36 | Wiederholbarkeit: weiterer Lauf byte-identisch (SHA-256) | OK | event_log.csv: 70d8d87d1e73; cases.csv: 6e5cb98d9d6d; ground_truth.csv: d00dc4ee48d5 |
+| 36 | Wiederholbarkeit: weiterer Lauf byte-identisch (SHA-256) | OK | event_log.csv: 70d8d87d1e73; cases.csv: 6e5cb98d9d6d; ground_truth.csv: 4cc269decdb1 |
 
 ## Typen
 
