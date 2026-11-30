@@ -1,6 +1,25 @@
 # WI-Projekt Thema 75: Agentic Process Automation (Order-to-Cash)
 
-Stand 01.11.2026. Schritte 1 bis 6 erledigt (K1 bis K6). Nächster Schritt: 7 (Folien).
+## Aktueller Stand und nächste Schritte (30.11.2026)
+
+- **Phase:** Schlussabgabe (Januar 2027, genaues Datum offen). Die Zwischenpräsentation (Prozess v1, Schritte 1 bis 7) ist vorbereitet, ihre Artefakte bleiben unverändert.
+- **Arbeit an Prozess v2 nur auf dem Branch `prozess-v2`** (`git checkout prozess-v2`). Er ist noch nicht nach `main` gemergt, auf `main` fehlen v2 und die Liste der offenen Punkte.
+- **Stand v2:** `spec/spec_v2.yaml` v2.3.0 ist von Jan freigegeben, Daten v2 erzeugt und validiert (36 von 36), Review umgesetzt. Ausgewertet werden E2, E3, E6, E8 bis E12.
+- **Offene Punkte mit Priorität und Status:** `docs/offene_punkte.md`. Dort zuerst lesen.
+
+**Nächste Schritte in dieser Reihenfolge:**
+
+| # | Wer | Was |
+|---|---|---|
+| 1 | Jan | Entscheiden, ob `prozess-v2` vor der Weiterarbeit nach `main` gemergt wird |
+| 2 | Claude, Freigabe Jan | Prompt mit Plan für C4 bis C1 schreiben (wie `docs/prompt_schritt3_erkennung_baseline.md`). Darin zwei Entscheide für Jan: bestehende Skripte (`baseline.py`, `metrics.py`, `run_agent.py`) erweitern oder als `*_v2` anlegen; Bewertung von Fällen mit Ursache und E6 (z. B. E11 und E6) |
+| 3 | Claude, Kontrolle Jan | C4 Metriken, C3 Agent-Prompt und Schema, C2 Baseline, C1 Pilot (`docs/offene_punkte.md`, Abschnitt C) |
+| 4 | Gruppe | Quellen B2 (APQC) und B5 (Seitenzahlen Kääriä und Shamsuzzoha) vor dem Schreiben prüfen |
+| 5 | Gruppe | Namen und Rollen der Gruppenmitglieder (Kontextdokument Abschnitt 15) und Abgabedatum klären |
+
+## Zwischenpräsentation (Prozess v1)
+
+Schritte 1 bis 7 erledigt (K1 bis K6, Folien und Sprechtext erstellt).
 Berichte: `out/step3_report.md`, `out/step4_report.md`, `out/step5_report.md`, `out/step6_report.md`. Lokale Läufe: `docs/ANLEITUNG_lokal.md`. Demo: `docs/demo_drehbuch.md`.
 Kontext, Entscheide und Plan: `docs/WI-Projekt_Zwischenpraesentation_Kontext_und_Plan.md` (v0.7). Parameter: `spec/spec.yaml` (v0.5.0).
 
@@ -63,7 +82,7 @@ Neu in `spec/spec_v2.yaml`:
 - **Neue Ausnahmen:** E8 Stornierung nach Versand, E9 Preisabweichung, E10 Unterzahlung, E11 Retoure ohne Gutschrift, E12 Verfügbarkeitsengpass. E3 schliesst stornierte Aufträge aus. Seit v2.1.0 genauer: E8 zählt auch eine Teillieferung als Versand, E11 nur nach einer Rechnung, E12 nicht nach dem Wareneingang und nicht bei Stornierung. Seit v2.1.1 klargestellt: Teillieferung zählt nur bei E8 als Versand, E7 geht allen Typen vor, E9 nur nach `Rechnung stellen`, leere Pflichtfelder führen zu einem Fehler. Daten v2.2.0: Negativfälle für die Ausschlussregeln, neue Varianten auch in den Ausnahmetypen.
 - **Kausale Ketten:** E8, E9 und E11 kommen teils zusammen mit E6 vor. Die Erkennung wählt die Ursache (Priorität E8 > E5 > E11 > E9 > E10 > E6 > E2 > E3 > E12).
 - **Umfang:** 2000 Fälle, 16'393 Events, Ausnahmequote 18,5 %. Validierung: 36 von 36 Prüfungen bestanden. Review: `out/v2/review_report.md`, Wandel v1 zu v2: `docs/wandel_v1_v2.md`.
-- **Noch offen für v2:** Pilot-Stichprobe, Baseline, Agent-Prompt und Schema (neue Typen), Metriken.
+- **Noch offen für v2:** Metriken (C4), Agent-Prompt und Schema für die neuen Typen (C3), Baseline (C2), Pilot-Stichprobe (C1). Details und Vorgaben: `docs/offene_punkte.md`, Abschnitt C.
 
 ## Daten in Kürze
 
